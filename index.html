@@ -63,12 +63,19 @@
     :root {
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --tg-safe-top: 0px;
+      --tg-content-safe-top: 0px;
+      --tg-header-pad-left: 0px;
+      --tg-header-pad-right: 0px;
+    }
+    html.tg-webapp {
+      --tg-header-pad-left: 88px;
+      --tg-header-pad-right: 92px;
     }
     body {
       font-family: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
-      padding-top: var(--safe-top);
-      padding-bottom: calc(var(--safe-bottom) + 5rem);
+      padding-bottom: calc(var(--safe-bottom) + 5.75rem);
       overflow-x: hidden;
     }
     @media (min-width: 768px) {
@@ -78,10 +85,41 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(110, 105, 98, 0.22); border-radius: 9999px; }
 
-    .katex { font-size: 1.03em; }
-    .katex-display { margin: 0.3em 0 !important; overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; }
+    .katex { font-size: 1.03em; line-height: 1.35; }
+    .katex-display { margin: 0.45em 0 !important; overflow-x: auto; overflow-y: visible; padding: 4px 0 6px; }
     .formula-lg .katex { font-size: 1.28em; }
     @media (max-width: 640px) { .formula-lg .katex { font-size: 1.05em; } }
+
+    .app-header {
+      padding-top: max(var(--safe-top), var(--tg-safe-top), var(--tg-content-safe-top));
+      background-color: rgba(247, 245, 242, 0.98);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .dark .app-header {
+      background-color: rgba(20, 18, 16, 0.98);
+    }
+    .app-header-inner {
+      padding-left: calc(1rem + var(--tg-header-pad-left));
+      padding-right: calc(1rem + var(--tg-header-pad-right));
+    }
+    @media (min-width: 640px) {
+      .app-header-inner {
+        padding-left: calc(1.5rem + var(--tg-header-pad-left));
+        padding-right: calc(1.5rem + var(--tg-header-pad-right));
+      }
+    }
+
+    .mobile-bottom-nav {
+      z-index: 45;
+      background-color: #F7F5F2;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding-bottom: var(--safe-bottom);
+    }
+    .dark .mobile-bottom-nav {
+      background-color: #141210;
+    }
 
     .bento { border-width: 1px; border-radius: 16px; }
     .reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -112,11 +150,11 @@
 <body class="bg-paper text-ink dark:bg-darkBg dark:text-darkInk transition-colors duration-200 min-h-screen antialiased selection:bg-accentSoft selection:text-accent">
 
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-paper/95 dark:bg-darkBg/95 border-b border-hairline dark:border-darkHairline">
-    <div class="max-w-[1120px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <button onclick="switchTab('theory')" class="flex items-center gap-2.5 focus:outline-none shrink-0">
-        <span class="w-2.5 h-2.5 rounded-sm bg-accent dark:bg-darkAccent"></span>
-        <span class="font-display text-lg sm:text-xl font-bold tracking-tight">форматика</span>
+  <header class="app-header sticky top-0 z-30 border-b border-hairline dark:border-darkHairline">
+    <div class="app-header-inner max-w-[1120px] mx-auto min-h-16 py-2 flex items-center justify-between gap-2 sm:gap-3">
+      <button onclick="switchTab('theory')" class="flex items-center gap-2 focus:outline-none shrink-0 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-sm bg-accent dark:bg-darkAccent shrink-0"></span>
+        <span class="font-display text-base sm:text-xl font-bold tracking-tight truncate">форматика</span>
         <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-[0.14em] text-muted dark:text-darkMuted border border-hairline dark:border-darkHairline px-2 py-0.5 rounded-md">ЕГЭ 2027</span>
       </button>
 
@@ -130,14 +168,14 @@
 
       <!-- Compact Status Badges -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <span id="env-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-[11px] font-semibold text-muted dark:text-darkMuted">
+        <span id="env-badge" class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-[11px] font-semibold text-muted dark:text-darkMuted">
           <span id="env-dot" class="w-1.5 h-1.5 rounded-full bg-hint"></span>
           <span id="env-label">Demo</span>
         </span>
-        <div class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-[11px] sm:text-xs font-semibold tabular-nums">
+        <div class="flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-[11px] sm:text-xs font-semibold tabular-nums">
           <span id="header-level">Ур. 1</span>
-          <span class="text-muted dark:text-darkMuted">·</span>
-          <span id="header-xp">0 XP</span>
+          <span class="hidden sm:inline text-muted dark:text-darkMuted">·</span>
+          <span id="header-xp" class="hidden sm:inline">0 XP</span>
         </div>
         <div class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-xs font-semibold tabular-nums">
           <span id="header-streak">1 дн.</span>
@@ -151,7 +189,7 @@
     </div>
   </header>
 
-  <main class="max-w-[1120px] mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-8">
+  <main class="max-w-[1120px] mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-28 md:pb-12">
 
     <!-- ==================== TAB 1: THEORY ==================== -->
     <section id="view-theory" class="fade-in space-y-5">
@@ -537,7 +575,7 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
   </div>
 
   <!-- Mobile Bottom Nav -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-paper/95 dark:bg-darkBg/95 border-t border-hairline dark:border-darkHairline" style="padding-bottom: var(--safe-bottom);">
+  <nav class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 border-t border-hairline dark:border-darkHairline">
     <div class="grid grid-cols-4 h-16 px-2">
       <button data-nav="theory" onclick="switchTab('theory')" class="nav-btn-m flex flex-col items-center justify-center gap-1 text-accent dark:text-darkAccent">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
@@ -884,8 +922,27 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
 
       if (tg) {
         try {
+          const isMobileTg = ['ios', 'android'].includes(String(tg.platform || '').toLowerCase());
+          if (isTg || isMobileTg) document.documentElement.classList.add('tg-webapp');
+
+          const syncTgInsets = () => {
+            const safeTop = Number(tg.safeAreaInset?.top || 0);
+            const contentTop = Number(tg.contentSafeAreaInset?.top || 0);
+            const rootStyle = document.documentElement.style;
+            if (safeTop > 0) rootStyle.setProperty('--tg-safe-top', `${safeTop}px`);
+            if (contentTop > 0) rootStyle.setProperty('--tg-content-safe-top', `${contentTop}px`);
+            const effectiveTop = Math.max(safeTop, contentTop);
+            if (effectiveTop > 0 && isMobileTg) {
+              rootStyle.setProperty('--tg-header-pad-left', '88px');
+              rootStyle.setProperty('--tg-header-pad-right', '92px');
+            }
+          };
+
           tg.ready();
           tg.expand();
+          syncTgInsets();
+          tg.onEvent?.('safeAreaChanged', syncTgInsets);
+          tg.onEvent?.('contentSafeAreaChanged', syncTgInsets);
           if (typeof tg.requestFullscreen === 'function' && tg.platform && tg.platform !== 'unknown') tg.requestFullscreen();
           tg.onEvent?.('themeChanged', () => { if (state.themeMode === 'auto') applyThemeMode(); });
           if (tg.CloudStorage?.getItem) {
@@ -1047,7 +1104,7 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
                   <span class="font-semibold text-sm">${f.title}</span>
                   <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md ${f.part === '2' ? 'bg-accentSoft dark:bg-darkAccentSoft text-accent dark:text-darkAccent' : 'bg-paper dark:bg-darkBg text-muted dark:text-darkMuted'}">Часть ${f.part}</span>
                 </div>
-                <div class="py-1 overflow-x-auto text-sm sm:text-base" data-tex="${f.tex.replace(/"/g, '&quot;')}"></div>
+                <div class="py-2 overflow-x-auto overflow-y-visible text-sm sm:text-base" data-tex="${f.tex.replace(/"/g, '&quot;')}"></div>
                 <p class="text-xs text-muted dark:text-darkMuted leading-relaxed">${f.note}</p>
               </div>
               <button onclick="toggleFormulaKnown('${f.id}')" class="shrink-0 self-start sm:self-center px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${state.known.includes(f.id) ? 'bg-accent text-white border-accent dark:bg-darkAccent dark:border-darkAccent' : 'bg-paper dark:bg-darkBg border-hairline dark:border-darkHairline text-muted dark:text-darkMuted hover:border-accent'}">${state.known.includes(f.id) ? 'Знаю' : 'Отметить'}</button>
