@@ -65,21 +65,13 @@
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --tg-safe-top: 0px;
       --tg-content-safe-top: 0px;
-      --tg-header-pad-left: 0px;
-      --tg-header-pad-right: 0px;
-    }
-    html.tg-webapp {
-      --tg-header-pad-left: 88px;
-      --tg-header-pad-right: 92px;
     }
     body {
       font-family: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
+      padding-top: max(var(--safe-top), var(--tg-safe-top), var(--tg-content-safe-top), 0.75rem);
       padding-bottom: calc(var(--safe-bottom) + 5.75rem);
       overflow-x: hidden;
-    }
-    @media (min-width: 768px) {
-      body { padding-bottom: 3rem; }
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -90,38 +82,19 @@
     .formula-lg .katex { font-size: 1.28em; }
     @media (max-width: 640px) { .formula-lg .katex { font-size: 1.05em; } }
 
-    .app-header {
-      padding-top: max(var(--safe-top), var(--tg-safe-top), var(--tg-content-safe-top));
-      background-color: rgba(247, 245, 242, 0.98);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-    .dark .app-header {
-      background-color: rgba(20, 18, 16, 0.98);
-    }
-    .app-header-inner {
-      padding-left: calc(1rem + var(--tg-header-pad-left));
-      padding-right: calc(1rem + var(--tg-header-pad-right));
-    }
-    @media (min-width: 640px) {
-      .app-header-inner {
-        padding-left: calc(1.5rem + var(--tg-header-pad-left));
-        padding-right: calc(1.5rem + var(--tg-header-pad-right));
-      }
-    }
-
-    .mobile-bottom-nav {
+    .bottom-dock {
       z-index: 45;
-      background-color: #F7F5F2;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background-color: rgba(247, 245, 242, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       padding-bottom: var(--safe-bottom);
     }
-    .dark .mobile-bottom-nav {
-      background-color: #141210;
+    .dark .bottom-dock {
+      background-color: rgba(20, 18, 16, 0.94);
     }
 
-    .bento { border-width: 1px; border-radius: 16px; }
+    .bento { border-width: 1px; border-radius: 20px; }
+    .btn-r { border-radius: 14px; }
     .reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
     .reveal.open { grid-template-rows: 1fr; }
     .reveal-inner { overflow: hidden; }
@@ -145,51 +118,16 @@
     .unit-point { cursor: pointer; transition: transform 0.16s ease, fill 0.16s ease, r 0.16s ease; transform-box: fill-box; transform-origin: center; }
     .unit-point:hover { transform: scale(1.24); }
     .unit-line { transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Switch toggle */
+    .switch-track { transition: background-color 0.2s ease; }
+    .switch-thumb { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
   </style>
 </head>
 <body class="bg-paper text-ink dark:bg-darkBg dark:text-darkInk transition-colors duration-200 min-h-screen antialiased selection:bg-accentSoft selection:text-accent">
 
-  <!-- Header -->
-  <header class="app-header sticky top-0 z-30 border-b border-hairline dark:border-darkHairline">
-    <div class="app-header-inner max-w-[1120px] mx-auto min-h-16 py-2 flex items-center justify-between gap-2 sm:gap-3">
-      <button onclick="switchTab('theory')" class="flex items-center gap-2 focus:outline-none shrink-0 min-w-0">
-        <span class="w-2.5 h-2.5 rounded-sm bg-accent dark:bg-darkAccent shrink-0"></span>
-        <span class="font-display text-base sm:text-xl font-bold tracking-tight truncate">форматика</span>
-        <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-[0.14em] text-muted dark:text-darkMuted border border-hairline dark:border-darkHairline px-2 py-0.5 rounded-md">ЕГЭ 2027</span>
-      </button>
-
-      <!-- Desktop Tabs -->
-      <nav class="hidden md:flex items-center gap-1 bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline p-1 rounded-xl">
-        <button data-nav="theory" onclick="switchTab('theory')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-accent text-white dark:bg-darkAccent">Теория</button>
-        <button data-nav="circle" onclick="switchTab('circle')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors text-muted dark:text-darkMuted hover:text-ink dark:hover:text-darkInk">Круг</button>
-        <button data-nav="training" onclick="switchTab('training')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors text-muted dark:text-darkMuted hover:text-ink dark:hover:text-darkInk">Тренировка</button>
-        <button data-nav="progress" onclick="switchTab('progress')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors text-muted dark:text-darkMuted hover:text-ink dark:hover:text-darkInk">Прогресс</button>
-      </nav>
-
-      <!-- Compact Status Badges -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <span id="env-badge" class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-[11px] font-semibold text-muted dark:text-darkMuted">
-          <span id="env-dot" class="w-1.5 h-1.5 rounded-full bg-hint"></span>
-          <span id="env-label">Demo</span>
-        </span>
-        <div class="flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-[11px] sm:text-xs font-semibold tabular-nums">
-          <span id="header-level">Ур. 1</span>
-          <span class="hidden sm:inline text-muted dark:text-darkMuted">·</span>
-          <span id="header-xp" class="hidden sm:inline">0 XP</span>
-        </div>
-        <div class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-xs font-semibold tabular-nums">
-          <span id="header-streak">1 дн.</span>
-        </div>
-        <button onclick="cycleThemeMode()" aria-label="Сменить тему" class="px-2.5 py-1.5 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-muted dark:text-darkMuted hover:text-ink dark:hover:text-darkInk transition-colors flex items-center gap-1.5 text-xs font-semibold">
-          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-          <span id="theme-mode-label" class="hidden lg:inline">Авто</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-[1120px] mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-28 md:pb-12">
+  <!-- NO HEADER (BotFather clean canvas style) -->
+  <main class="max-w-[1120px] mx-auto px-4 sm:px-6 pt-3 sm:pt-6 pb-8">
 
     <!-- ==================== TAB 1: THEORY ==================== -->
     <section id="view-theory" class="fade-in space-y-5">
@@ -200,8 +138,8 @@
           <p id="theory-subtitle" class="text-sm text-muted dark:text-darkMuted mt-1">12 разделов профильной математики с ОДЗ и подсказками</p>
         </div>
         <div class="flex gap-2 shrink-0">
-          <button onclick="expandAllTheory(true)" class="px-3.5 py-2 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-xs font-semibold hover:border-accent/60 transition-colors">Развернуть</button>
-          <button onclick="expandAllTheory(false)" class="px-3.5 py-2 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-xs font-semibold hover:border-accent/60 transition-colors">Свернуть</button>
+          <button onclick="expandAllTheory(true)" class="px-4 py-2 btn-r bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-xs font-semibold hover:border-accent/60 transition-colors">Развернуть</button>
+          <button onclick="expandAllTheory(false)" class="px-4 py-2 btn-r bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-xs font-semibold hover:border-accent/60 transition-colors">Свернуть</button>
         </div>
       </div>
 
@@ -209,18 +147,18 @@
       <div class="bento bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline p-2.5 flex flex-col sm:flex-row gap-2.5">
         <div class="relative flex-1">
           <svg class="w-4 h-4 text-muted dark:text-darkMuted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <input id="theory-search" type="text" oninput="renderTheory()" placeholder="Поиск по формуле, разделу, ОДЗ..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-paper dark:bg-darkBg border border-transparent focus:border-hairline dark:focus:border-darkHairline text-sm focus:outline-none">
+          <input id="theory-search" type="text" oninput="renderTheory()" placeholder="Поиск по формуле, разделу, ОДЗ..." class="w-full pl-10 pr-4 py-2.5 btn-r bg-paper dark:bg-darkBg border border-transparent focus:border-hairline dark:focus:border-darkHairline text-sm focus:outline-none">
         </div>
-        <div class="flex gap-1 bg-paper dark:bg-darkBg p-1 rounded-xl shrink-0 overflow-x-auto">
-          <button data-tfilter="all" onclick="setTheoryFilter('all')" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface dark:bg-darkSurface text-ink dark:text-darkInk border border-hairline dark:border-darkHairline">Все</button>
-          <button data-tfilter="1" onclick="setTheoryFilter('1')" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-muted dark:text-darkMuted">Часть 1</button>
-          <button data-tfilter="2" onclick="setTheoryFilter('2')" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-muted dark:text-darkMuted">Часть 2</button>
-          <button data-tfilter="review" onclick="setTheoryFilter('review')" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-muted dark:text-darkMuted">Повторить</button>
+        <div class="flex gap-1 bg-paper dark:bg-darkBg p-1 btn-r shrink-0 overflow-x-auto">
+          <button data-tfilter="all" onclick="setTheoryFilter('all')" class="tfilter-btn px-3.5 py-2 btn-r text-xs font-semibold bg-surface dark:bg-darkSurface text-ink dark:text-darkInk border border-hairline dark:border-darkHairline">Все</button>
+          <button data-tfilter="1" onclick="setTheoryFilter('1')" class="tfilter-btn px-3.5 py-2 btn-r text-xs font-medium text-muted dark:text-darkMuted">Часть 1</button>
+          <button data-tfilter="2" onclick="setTheoryFilter('2')" class="tfilter-btn px-3.5 py-2 btn-r text-xs font-medium text-muted dark:text-darkMuted">Часть 2</button>
+          <button data-tfilter="review" onclick="setTheoryFilter('review')" class="tfilter-btn px-3.5 py-2 btn-r text-xs font-medium text-muted dark:text-darkMuted">Повторить</button>
         </div>
       </div>
 
       <!-- Section Chips -->
-      <div id="theory-chips" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+      <div id="theory-chips" class="flex gap-2 overflow-x-auto pb-1"></div>
 
       <!-- Theory List -->
       <div id="theory-list" class="space-y-3"></div>
@@ -234,14 +172,13 @@
           <h1 class="font-display text-2xl sm:text-4xl font-bold tracking-tight">Тригонометрический круг</h1>
           <p class="text-sm text-muted dark:text-darkMuted mt-1">16 основных точек, проекции sin и cos, режим экзамена</p>
         </div>
-        <div class="inline-flex rounded-xl bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline p-1 self-start sm:self-auto">
-          <button id="cmode-ref" onclick="setCircleMode('ref')" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-accent dark:bg-darkAccent text-white transition-colors">Справочник</button>
-          <button id="cmode-exam" onclick="setCircleMode('exam')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-muted dark:text-darkMuted transition-colors">Экзамен</button>
+        <div class="inline-flex btn-r bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline p-1 self-start sm:self-auto">
+          <button id="cmode-ref" onclick="setCircleMode('ref')" class="px-4 py-2 btn-r text-xs font-semibold bg-accent dark:bg-darkAccent text-white transition-colors">Справочник</button>
+          <button id="cmode-exam" onclick="setCircleMode('exam')" class="px-4 py-2 btn-r text-xs font-semibold text-muted dark:text-darkMuted transition-colors">Экзамен</button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- SVG Canvas -->
         <div class="lg:col-span-7 bento bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline p-4 sm:p-6 flex items-center justify-center">
           <svg id="unit-circle-svg" viewBox="-160 -160 320 320" class="w-full max-w-[390px] h-auto select-none">
             <line x1="-142" y1="0" x2="142" y2="0" stroke="currentColor" class="text-hairline dark:text-darkHairline" stroke-width="1.2"/>
@@ -258,7 +195,6 @@
           </svg>
         </div>
 
-        <!-- Info & Exam Panel -->
         <div class="lg:col-span-5 flex flex-col gap-4">
           <div id="circle-exam-bar" class="hidden bento bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline p-5 space-y-3">
             <div class="flex items-center justify-between">
@@ -267,12 +203,12 @@
             </div>
             <div id="circle-exam-prompt" class="text-xl font-bold py-1 formula-lg"></div>
             <div class="flex gap-2">
-              <button onclick="toggleCircleHint()" class="flex-1 py-2 rounded-lg bg-hintSoft dark:bg-darkHintSoft border border-hint/30 text-hint dark:text-darkHint text-xs font-semibold">Подсказка</button>
-              <button onclick="nextCircleQuestion()" class="flex-1 py-2 rounded-lg bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-xs font-semibold">Пропустить</button>
+              <button onclick="toggleCircleHint()" class="flex-1 py-2.5 btn-r bg-hintSoft dark:bg-darkHintSoft border border-hint/30 text-hint dark:text-darkHint text-xs font-semibold">Подсказка</button>
+              <button onclick="nextCircleQuestion()" class="flex-1 py-2.5 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-xs font-semibold">Пропустить</button>
             </div>
             <div id="circle-hint-box" class="reveal">
               <div class="reveal-inner">
-                <p id="circle-hint-text" class="mt-2 p-3 rounded-lg bg-hintSoft dark:bg-darkHintSoft text-xs leading-relaxed"></p>
+                <p id="circle-hint-text" class="mt-2 p-3.5 btn-r bg-hintSoft dark:bg-darkHintSoft text-xs leading-relaxed"></p>
               </div>
             </div>
           </div>
@@ -286,27 +222,27 @@
                   <span id="ci-deg" class="text-sm font-medium text-muted dark:text-darkMuted tabular-nums">30°</span>
                 </div>
               </div>
-              <span id="ci-quad" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-paper dark:bg-darkBg text-muted dark:text-darkMuted">I четверть</span>
+              <span id="ci-quad" class="text-xs font-semibold px-3 py-1 btn-r bg-paper dark:bg-darkBg text-muted dark:text-darkMuted">I четверть</span>
             </div>
             <div class="grid grid-cols-2 gap-3 text-sm">
-              <div class="p-3 rounded-xl bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline">
+              <div class="p-3.5 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline">
                 <p class="text-[10px] font-semibold uppercase tracking-wider text-muted dark:text-darkMuted">sin x</p>
                 <div id="ci-sin" class="font-semibold mt-1 text-base"></div>
               </div>
-              <div class="p-3 rounded-xl bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline">
+              <div class="p-3.5 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline">
                 <p class="text-[10px] font-semibold uppercase tracking-wider text-muted dark:text-darkMuted">cos x</p>
                 <div id="ci-cos" class="font-semibold mt-1 text-base"></div>
               </div>
-              <div class="p-3 rounded-xl bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline">
+              <div class="p-3.5 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline">
                 <p class="text-[10px] font-semibold uppercase tracking-wider text-muted dark:text-darkMuted">tg x</p>
                 <div id="ci-tg" class="font-semibold mt-1 text-base"></div>
               </div>
-              <div class="p-3 rounded-xl bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline">
+              <div class="p-3.5 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline">
                 <p class="text-[10px] font-semibold uppercase tracking-wider text-muted dark:text-darkMuted">ctg x</p>
                 <div id="ci-ctg" class="font-semibold mt-1 text-base"></div>
               </div>
             </div>
-            <div id="circle-feedback-box" class="rounded-xl p-3.5 bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-xs leading-relaxed text-muted dark:text-darkMuted">
+            <div id="circle-feedback-box" class="btn-r p-3.5 bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-xs leading-relaxed text-muted dark:text-darkMuted">
               Нажмите на любую точку окружности, чтобы увидеть точные значения и проекции на оси sin и cos.
             </div>
           </div>
@@ -318,48 +254,120 @@
     <section id="view-training" class="hidden fade-in space-y-5">
       <div id="train-hub" class="space-y-5">
         <div>
-          <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent dark:text-darkAccent mb-1">Практика</p>
+          <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent dark:text-darkAccent mb-1">Практика ЕГЭ</p>
           <h1 class="font-display text-2xl sm:text-4xl font-bold tracking-tight">Тренировка</h1>
-          <p class="text-sm text-muted dark:text-darkMuted mt-1">Подсказки в каждом задании, разбор ошибок и SM-2 карточки</p>
+          <p class="text-sm text-muted dark:text-darkMuted mt-1">Задания первой и второй частей, блиц-квиз, SM-2 карточки и спринт</p>
         </div>
 
         <div class="bento bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline p-4 flex flex-col sm:flex-row sm:items-center gap-3">
           <label class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted dark:text-darkMuted shrink-0">Выборка:</label>
-          <select id="train-topic-select" class="w-full sm:w-96 px-3.5 py-2 rounded-xl bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-sm focus:outline-none focus:border-accent"></select>
+          <select id="train-topic-select" class="w-full sm:w-96 px-4 py-2.5 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-sm focus:outline-none focus:border-accent"></select>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <button onclick="startTraining('ege_tasks')" class="text-left bento bg-surface dark:bg-darkSurface border-accent/40 dark:border-darkAccent/40 hover:border-accent dark:hover:border-darkAccent p-6 space-y-3 transition-colors group">
+            <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 btn-r bg-accent text-white dark:bg-darkAccent">Часть 1 и 2 · Новое</span>
+            <h3 class="font-display font-bold text-lg group-hover:text-accent transition-colors">Задачи ЕГЭ (Профиль)</h3>
+            <p class="text-xs text-muted dark:text-darkMuted leading-relaxed">Реальные форматы: краткий ответ (№1–12) и развёрнутое решение с критериями самопроверки (№13, 15, 16, 17, 18, 19).</p>
+          </button>
+
           <button onclick="startTraining('quiz')" class="text-left bento bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline hover:border-accent dark:hover:border-darkAccent p-6 space-y-3 transition-colors group">
-            <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-md bg-accentSoft dark:bg-darkAccentSoft text-accent dark:text-darkAccent">10 вопросов</span>
+            <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 btn-r bg-accentSoft dark:bg-darkAccentSoft text-accent dark:text-darkAccent">10 вопросов</span>
             <h3 class="font-display font-bold text-lg group-hover:text-accent transition-colors">Блиц-квиз</h3>
             <p class="text-xs text-muted dark:text-darkMuted leading-relaxed">Выбор формулы, кнопка «Подсказка» и подробный «Разбор ошибки» с ловушками ЕГЭ.</p>
           </button>
 
           <button onclick="startTraining('flashcards')" class="text-left bento bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline hover:border-accent dark:hover:border-darkAccent p-6 space-y-3 transition-colors group">
-            <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-md bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-muted dark:text-darkMuted">SM-2 алгоритм</span>
+            <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-muted dark:text-darkMuted">SM-2 алгоритм</span>
             <h3 class="font-display font-bold text-lg group-hover:text-accent transition-colors">3D-карточки</h3>
             <p class="text-xs text-muted dark:text-darkMuted leading-relaxed">Интервальное повторение: Не помню / Сложно / Хорошо / Легко.</p>
           </button>
 
           <button onclick="startTraining('sprint')" class="text-left bento bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline hover:border-accent dark:hover:border-darkAccent p-6 space-y-3 transition-colors group">
-            <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-md bg-hintSoft dark:bg-darkHintSoft text-hint dark:text-darkHint">60 секунд</span>
+            <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 btn-r bg-hintSoft dark:bg-darkHintSoft text-hint dark:text-darkHint">60 секунд</span>
             <h3 class="font-display font-bold text-lg group-hover:text-accent transition-colors">Спринт</h3>
             <p class="text-xs text-muted dark:text-darkMuted leading-relaxed">Максимум формул за минуту. В конце — полный список разбора ошибок.</p>
           </button>
         </div>
       </div>
 
+      <!-- EGE Tasks Trainer (Part 1 & Part 2) -->
+      <div id="train-ege" class="hidden max-w-3xl mx-auto space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button onclick="backToTrainHub()" class="inline-flex items-center gap-1.5 px-3 py-2 btn-r bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-xs font-semibold text-muted hover:text-ink dark:hover:text-darkInk">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            К режимам
+          </button>
+          <div class="flex gap-1 bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline p-1 btn-r">
+            <button data-epart="all" onclick="setEgePartFilter('all')" class="epart-btn px-3 py-1.5 btn-r text-xs font-semibold bg-accent text-white dark:bg-darkAccent">Все</button>
+            <button data-epart="1" onclick="setEgePartFilter('1')" class="epart-btn px-3 py-1.5 btn-r text-xs font-semibold text-muted dark:text-darkMuted">Часть 1</button>
+            <button data-epart="2" onclick="setEgePartFilter('2')" class="epart-btn px-3 py-1.5 btn-r text-xs font-semibold text-muted dark:text-darkMuted">Часть 2</button>
+          </div>
+        </div>
+
+        <div class="bento bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline p-5 sm:p-7 space-y-5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="ege-badge" class="text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 btn-r bg-accentSoft dark:bg-darkAccentSoft text-accent dark:text-darkAccent">Часть 1 · №6</span>
+                <span id="ege-counter" class="text-xs font-semibold text-muted dark:text-darkMuted tabular-nums">1 / 14</span>
+              </div>
+              <h2 id="ege-topic" class="font-display text-lg sm:text-xl font-bold tracking-tight pt-1"></h2>
+            </div>
+            <button onclick="toggleEgeHint()" class="shrink-0 px-3.5 py-2 btn-r bg-hintSoft dark:bg-darkHintSoft border border-hint/30 text-hint dark:text-darkHint text-xs font-semibold">Подсказка</button>
+          </div>
+
+          <div id="ege-statement" class="text-sm sm:text-base leading-relaxed p-4 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline"></div>
+
+          <div id="ege-hint-box" class="reveal">
+            <div class="reveal-inner">
+              <div class="p-3.5 btn-r bg-hintSoft dark:bg-darkHintSoft border border-hint/25 text-xs sm:text-sm leading-relaxed">
+                <span class="font-semibold text-hint dark:text-darkHint uppercase tracking-wider text-[10px] mr-1.5">Подсказка:</span>
+                <span id="ege-hint-text"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Part 1 Input -->
+          <div id="ege-part1-controls" class="space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="ege-answer-input" type="text" placeholder="Введите ответ (например: 3.5 или -2)" onkeydown="if(event.key==='Enter') checkEgePart1()" class="flex-1 px-4 py-3 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-sm font-medium focus:outline-none focus:border-accent">
+              <button onclick="checkEgePart1()" class="px-6 py-3 btn-r bg-accent dark:bg-darkAccent text-white text-sm font-semibold hover:bg-accentHover transition-colors">Проверить</button>
+            </div>
+          </div>
+
+          <!-- Part 2 Controls -->
+          <div id="ege-part2-controls" class="hidden space-y-3">
+            <button id="ege-show-sol-btn" onclick="revealEgePart2()" class="w-full py-3 btn-r bg-accent dark:bg-darkAccent text-white text-sm font-semibold hover:bg-accentHover transition-colors">Показать решение и ответ</button>
+            <div id="ege-self-rate" class="hidden grid grid-cols-2 gap-2.5">
+              <button onclick="rateEgePart2(false)" class="py-3 btn-r bg-errSoft dark:bg-darkErrSoft border border-err/30 text-err dark:text-darkErr text-xs font-semibold">Нужно повторить</button>
+              <button onclick="rateEgePart2(true)" class="py-3 btn-r bg-accentSoft dark:bg-darkAccentSoft border border-accent/30 text-accent dark:text-darkAccent text-xs font-semibold">Решил верно (+25 XP)</button>
+            </div>
+          </div>
+
+          <!-- Feedback / Solution -->
+          <div id="ege-solution-box" class="hidden btn-r p-4 sm:p-5 border space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <p id="ege-sol-title" class="font-semibold text-sm"></p>
+              <span id="ege-sol-answer" class="text-xs font-bold px-2.5 py-1 btn-r bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline tabular-nums"></span>
+            </div>
+            <div id="ege-sol-text" class="text-xs sm:text-sm leading-relaxed space-y-1.5"></div>
+            <button onclick="nextEgeTask()" class="w-full py-3 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline hover:border-accent text-sm font-semibold transition-colors">Следующая задача</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Quiz & Sprint -->
       <div id="train-quiz" class="hidden max-w-3xl mx-auto space-y-4">
         <div class="flex items-center justify-between">
-          <button onclick="backToTrainHub()" class="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink dark:hover:text-darkInk">
+          <button onclick="backToTrainHub()" class="inline-flex items-center gap-1.5 px-3 py-2 btn-r bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-xs font-semibold text-muted hover:text-ink dark:hover:text-darkInk">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             К режимам
           </button>
           <div class="flex items-center gap-2 text-xs font-semibold tabular-nums">
-            <span id="q-timer" class="hidden px-3 py-1.5 rounded-lg bg-accentSoft dark:bg-darkAccentSoft text-accent dark:text-darkAccent">60s</span>
-            <span id="q-combo" class="hidden px-2.5 py-1.5 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline">x1</span>
-            <span id="q-score" class="px-3 py-1.5 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-muted dark:text-darkMuted">Счёт: 0</span>
+            <span id="q-timer" class="hidden px-3 py-1.5 btn-r bg-accentSoft dark:bg-darkAccentSoft text-accent dark:text-darkAccent">60s</span>
+            <span id="q-combo" class="hidden px-2.5 py-1.5 btn-r bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline">x1</span>
+            <span id="q-score" class="px-3 py-1.5 btn-r bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-muted dark:text-darkMuted">Счёт: 0</span>
           </div>
         </div>
 
@@ -370,12 +378,12 @@
               <h2 id="q-title" class="font-display text-xl sm:text-2xl font-bold tracking-tight"></h2>
               <p id="q-topic" class="text-xs text-muted dark:text-darkMuted"></p>
             </div>
-            <button id="q-hint-btn" onclick="toggleQuizHint()" class="self-start shrink-0 px-3.5 py-2 rounded-lg bg-hintSoft dark:bg-darkHintSoft border border-hint/30 text-hint dark:text-darkHint text-xs font-semibold">Подсказка</button>
+            <button id="q-hint-btn" onclick="toggleQuizHint()" class="self-start shrink-0 px-3.5 py-2 btn-r bg-hintSoft dark:bg-darkHintSoft border border-hint/30 text-hint dark:text-darkHint text-xs font-semibold">Подсказка</button>
           </div>
 
           <div id="q-hint-box" class="reveal">
             <div class="reveal-inner">
-              <div class="p-3.5 rounded-xl bg-hintSoft dark:bg-darkHintSoft border border-hint/25 text-xs sm:text-sm leading-relaxed">
+              <div class="p-3.5 btn-r bg-hintSoft dark:bg-darkHintSoft border border-hint/25 text-xs sm:text-sm leading-relaxed">
                 <span class="font-semibold text-hint dark:text-darkHint uppercase tracking-wider text-[10px] mr-1.5">Идея:</span>
                 <span id="q-hint-text"></span>
               </div>
@@ -384,17 +392,17 @@
 
           <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
 
-          <div id="q-feedback" class="hidden rounded-xl p-4 sm:p-5 border space-y-3">
+          <div id="q-feedback" class="hidden btn-r p-4 sm:p-5 border space-y-3">
             <div class="flex items-center justify-between gap-2">
               <p id="q-fb-title" class="font-semibold text-sm"></p>
-              <span id="q-fb-badge" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md"></span>
+              <span id="q-fb-badge" class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 btn-r"></span>
             </div>
-            <div id="q-fb-formula" class="py-2 px-3 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline overflow-x-auto"></div>
+            <div id="q-fb-formula" class="py-2 px-3 btn-r bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline overflow-x-auto"></div>
             <div class="space-y-1 text-xs sm:text-sm leading-relaxed">
               <p id="q-fb-explain"></p>
               <p id="q-fb-trap" class="text-muted dark:text-darkMuted"></p>
             </div>
-            <button id="q-next-btn" onclick="nextQuizQ()" class="w-full py-2.5 rounded-xl bg-accent dark:bg-darkAccent text-white text-sm font-semibold hover:bg-accentHover transition-colors">Следующий вопрос</button>
+            <button id="q-next-btn" onclick="nextQuizQ()" class="w-full py-3 btn-r bg-accent dark:bg-darkAccent text-white text-sm font-semibold hover:bg-accentHover transition-colors">Следующий вопрос</button>
           </div>
         </div>
 
@@ -404,8 +412,8 @@
             <h2 id="q-res-score" class="font-display text-3xl sm:text-4xl font-bold tracking-tight">0 очков</h2>
             <p id="q-res-sub" class="text-sm text-muted dark:text-darkMuted"></p>
             <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
-              <button onclick="startTraining(currentTrainMode)" class="px-6 py-2.5 rounded-xl bg-accent dark:bg-darkAccent text-white text-sm font-semibold">Ещё раз</button>
-              <button onclick="backToTrainHub()" class="px-6 py-2.5 rounded-xl bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-sm font-semibold">К режимам</button>
+              <button onclick="startTraining(currentTrainMode)" class="px-6 py-3 btn-r bg-accent dark:bg-darkAccent text-white text-sm font-semibold">Ещё раз</button>
+              <button onclick="backToTrainHub()" class="px-6 py-3 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-sm font-semibold">К режимам</button>
             </div>
           </div>
 
@@ -422,7 +430,7 @@
       <!-- 3D Flashcards (SM-2) -->
       <div id="train-flashcards" class="hidden max-w-xl mx-auto space-y-4">
         <div class="flex items-center justify-between">
-          <button onclick="backToTrainHub()" class="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink dark:hover:text-darkInk">
+          <button onclick="backToTrainHub()" class="inline-flex items-center gap-1.5 px-3 py-2 btn-r bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-xs font-semibold text-muted hover:text-ink dark:hover:text-darkInk">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             К режимам
           </button>
@@ -431,7 +439,7 @@
 
         <div id="fc-empty" class="hidden bento bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline p-8 text-center space-y-3">
           <p class="font-semibold">В этой выборке пока нет карточек</p>
-          <button onclick="backToTrainHub()" class="px-5 py-2 rounded-xl bg-accent dark:bg-darkAccent text-white text-sm font-semibold">Выбрать раздел</button>
+          <button onclick="backToTrainHub()" class="px-5 py-2.5 btn-r bg-accent dark:bg-darkAccent text-white text-sm font-semibold">Выбрать раздел</button>
         </div>
 
         <div id="fc-stage" class="space-y-4">
@@ -454,31 +462,30 @@
           </div>
 
           <div class="space-y-2">
-            <button onclick="toggleFcHint()" class="w-full py-2.5 rounded-xl bg-hintSoft dark:bg-darkHintSoft border border-hint/30 text-hint dark:text-darkHint text-xs font-semibold">Показать подсказку</button>
+            <button onclick="toggleFcHint()" class="w-full py-2.5 btn-r bg-hintSoft dark:bg-darkHintSoft border border-hint/30 text-hint dark:text-darkHint text-xs font-semibold">Показать подсказку</button>
             <div id="fc-hint-box" class="reveal">
               <div class="reveal-inner">
-                <div id="fc-hint-text" class="p-3.5 rounded-xl bg-hintSoft dark:bg-darkHintSoft text-xs leading-relaxed"></div>
+                <div id="fc-hint-text" class="p-3.5 btn-r bg-hintSoft dark:bg-darkHintSoft text-xs leading-relaxed"></div>
               </div>
             </div>
           </div>
 
-          <!-- SM-2 Rating Buttons -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button onclick="markCardSM2(1)" class="py-3 rounded-xl bg-errSoft dark:bg-darkErrSoft border border-err/25 text-err dark:text-darkErr text-xs font-semibold">Не помню</button>
-            <button onclick="markCardSM2(3)" class="py-3 rounded-xl bg-hintSoft dark:bg-darkHintSoft border border-hint/25 text-hint dark:text-darkHint text-xs font-semibold">Сложно</button>
-            <button onclick="markCardSM2(4)" class="py-3 rounded-xl bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline hover:border-accent text-xs font-semibold">Хорошо</button>
-            <button onclick="markCardSM2(5)" class="py-3 rounded-xl bg-accent dark:bg-darkAccent text-white text-xs font-semibold">Легко</button>
+            <button onclick="markCardSM2(1)" class="py-3 btn-r bg-errSoft dark:bg-darkErrSoft border border-err/25 text-err dark:text-darkErr text-xs font-semibold">Не помню</button>
+            <button onclick="markCardSM2(3)" class="py-3 btn-r bg-hintSoft dark:bg-darkHintSoft border border-hint/25 text-hint dark:text-darkHint text-xs font-semibold">Сложно</button>
+            <button onclick="markCardSM2(4)" class="py-3 btn-r bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline hover:border-accent text-xs font-semibold">Хорошо</button>
+            <button onclick="markCardSM2(5)" class="py-3 btn-r bg-accent dark:bg-darkAccent text-white text-xs font-semibold">Легко</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: PROGRESS ==================== -->
+    <!-- ==================== TAB 4: PROGRESS & SETTINGS ==================== -->
     <section id="view-progress" class="hidden fade-in space-y-5">
       <div>
-        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent dark:text-darkAccent mb-1">Аналитика</p>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent dark:text-darkAccent mb-1">Аналитика и настройки</p>
         <h1 class="font-display text-2xl sm:text-4xl font-bold tracking-tight">Прогресс</h1>
-        <p class="text-sm text-muted dark:text-darkMuted mt-1">Статистика, опыт (XP), SM-2 очередь и синхронизация</p>
+        <p class="text-sm text-muted dark:text-darkMuted mt-1">Статистика, опыт, настройки звука, тактильного отклика и темы</p>
       </div>
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -504,6 +511,43 @@
         </div>
       </div>
 
+      <!-- Settings Card (Sound, Haptics, Theme) -->
+      <div class="bento bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline p-5 sm:p-6 space-y-4">
+        <h2 class="font-display font-bold text-base">Настройки</h2>
+
+        <div class="space-y-3">
+          <button onclick="toggleSoundSetting()" class="w-full flex items-center justify-between gap-4 p-3.5 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-left">
+            <div>
+              <p class="text-sm font-semibold">Звуковые эффекты</p>
+              <p class="text-xs text-muted dark:text-darkMuted">Бесплатный синтезатор Web Audio (клики, успех, ошибка)</p>
+            </div>
+            <span id="sound-switch" class="switch-track relative inline-flex h-7 w-12 shrink-0 items-center rounded-xl bg-accent dark:bg-darkAccent p-1">
+              <span id="sound-thumb" class="switch-thumb inline-block h-5 w-5 rounded-lg bg-white translate-x-5"></span>
+            </span>
+          </button>
+
+          <button onclick="toggleHapticSetting()" class="w-full flex items-center justify-between gap-4 p-3.5 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-left">
+            <div>
+              <p class="text-sm font-semibold">Тактильный отклик</p>
+              <p class="text-xs text-muted dark:text-darkMuted">Telegram HapticFeedback и вибрация в браузере</p>
+            </div>
+            <span id="haptic-switch" class="switch-track relative inline-flex h-7 w-12 shrink-0 items-center rounded-xl bg-accent dark:bg-darkAccent p-1">
+              <span id="haptic-thumb" class="switch-thumb inline-block h-5 w-5 rounded-lg bg-white translate-x-5"></span>
+            </span>
+          </button>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline">
+            <div>
+              <p class="text-sm font-semibold">Тема оформления</p>
+              <p class="text-xs text-muted dark:text-darkMuted">Автоподстройка под систему или ручной выбор</p>
+            </div>
+            <button onclick="cycleThemeMode()" class="px-4 py-2 btn-r bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-xs font-semibold hover:border-accent transition-colors">
+              Тема: <span id="prog-theme-label">Авто</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div class="bento bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline p-5 sm:p-6 space-y-4">
         <h2 class="font-display font-bold text-base">По разделам</h2>
         <div id="prog-topics" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4"></div>
@@ -512,51 +556,20 @@
       <div class="bento bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline p-5 sm:p-6 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="space-y-1">
-            <h3 class="font-semibold text-sm">Синхронизация, тема и JSON-бэкап</h3>
+            <h3 class="font-semibold text-sm">Синхронизация и JSON-бэкап</h3>
             <p id="sync-status-text" class="text-xs text-muted dark:text-darkMuted">Очередь синхронизации: 0 событий</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="flushSyncQueue()" class="px-3.5 py-2 rounded-lg bg-accentSoft dark:bg-darkAccentSoft border border-accent/30 text-accent dark:text-darkAccent text-xs font-semibold">Синхронизировать</button>
-            <button onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-lg bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-xs font-semibold">Экспорт JSON</button>
-            <label class="px-3.5 py-2 rounded-lg bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-xs font-semibold cursor-pointer">
+            <button onclick="flushSyncQueue()" class="px-4 py-2.5 btn-r bg-accentSoft dark:bg-darkAccentSoft border border-accent/30 text-accent dark:text-darkAccent text-xs font-semibold">Синхронизировать</button>
+            <button onclick="exportBackupJSON()" class="px-4 py-2.5 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-xs font-semibold">Экспорт JSON</button>
+            <label class="px-4 py-2.5 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-xs font-semibold cursor-pointer">
               Импорт JSON
               <input type="file" accept="application/json" onchange="importBackupJSON(event)" class="hidden">
             </label>
-            <button onclick="cycleThemeMode()" class="px-3.5 py-2 rounded-lg bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-xs font-semibold">Тема: <span id="prog-theme-label">Авто</span></button>
-            <button onclick="openResetModal()" class="px-3.5 py-2 rounded-lg bg-errSoft dark:bg-darkErrSoft border border-err/25 text-err dark:text-darkErr text-xs font-semibold">Сбросить</button>
+            <button onclick="openResetModal()" class="px-4 py-2.5 btn-r bg-errSoft dark:bg-darkErrSoft border border-err/25 text-err dark:text-darkErr text-xs font-semibold">Сбросить</button>
           </div>
         </div>
-        <div id="backup-toast" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium bg-accentSoft/60 dark:bg-darkAccentSoft/60 text-accent dark:text-darkAccent"></div>
-      </div>
-
-      <!-- Release, API & Security Panel -->
-      <div class="accordion-item bento bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline overflow-hidden">
-        <button onclick="this.parentElement.classList.toggle('open')" class="w-full px-5 sm:px-6 py-4 flex items-center justify-between text-left">
-          <div>
-            <h3 class="font-display font-bold text-sm sm:text-base">Релиз, API и безопасность</h3>
-            <p class="text-xs text-muted dark:text-darkMuted mt-0.5">Проверка Telegram initData, hook window.FORMATIKA_SYNC_URL и CloudStorage</p>
-          </div>
-          <svg class="accordion-chevron w-4 h-4 text-muted transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-        </button>
-        <div class="accordion-content">
-          <div class="accordion-inner border-t border-hairline dark:border-darkHairline p-5 space-y-4 text-xs leading-relaxed">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div class="p-4 rounded-xl bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline space-y-1.5">
-                <p class="font-semibold text-accent dark:text-darkAccent uppercase tracking-wider text-[10px]">Валидация initData (Python)</p>
-                <pre class="text-[11px] overflow-x-auto text-muted dark:text-darkMuted"><code>secret = hmac.new(b"WebAppData", BOT_TOKEN.encode(), hashlib.sha256).digest()
-calc = hmac.new(secret, data_check_string.encode(), hashlib.sha256).hexdigest()
-assert hmac.compare_digest(calc, received_hash)</code></pre>
-              </div>
-              <div class="p-4 rounded-xl bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline space-y-1.5">
-                <p class="font-semibold text-accent dark:text-darkAccent uppercase tracking-wider text-[10px]">Подключение синхронизации</p>
-                <pre class="text-[11px] overflow-x-auto text-muted dark:text-darkMuted"><code>window.FORMATIKA_SYNC_URL = "https://api.example.com/sync";
-// Анти-фарм XP: cooldown 60 сек на формулу
-// CloudStorage ключ: formatika_state_v1</code></pre>
-              </div>
-            </div>
-            <p class="text-muted dark:text-darkMuted">По умолчанию все данные сохраняются локально в <strong class="text-ink dark:text-darkInk">localStorage</strong> и <strong class="text-ink dark:text-darkInk">Telegram.WebApp.CloudStorage</strong> без сторонних трекеров. Статус CloudStorage: <span id="cloud-status-label" class="font-semibold text-ink dark:text-darkInk">Проверка...</span></p>
-          </div>
-        </div>
+        <div id="backup-toast" class="hidden btn-r px-3.5 py-2.5 text-xs font-medium bg-accentSoft/60 dark:bg-darkAccentSoft/60 text-accent dark:text-darkAccent"></div>
       </div>
     </section>
 
@@ -566,30 +579,30 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
   <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bento bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline p-6 max-w-sm w-full space-y-4">
       <h3 class="font-display font-bold text-lg">Сбросить прогресс?</h3>
-      <p class="text-sm text-muted dark:text-darkMuted">Все отметки, XP, SM-2 расписание и серия дней будут очищены. Выбранная тема сохранится.</p>
+      <p class="text-sm text-muted dark:text-darkMuted">Все отметки, XP, SM-2 расписание и серия дней будут очищены. Настройки темы, звука и отклика сохранятся.</p>
       <div class="flex gap-2.5">
-        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-sm font-semibold">Отмена</button>
-        <button onclick="confirmResetProgress()" class="flex-1 py-2.5 rounded-xl bg-err dark:bg-darkErr text-white text-sm font-semibold">Сбросить</button>
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-sm font-semibold">Отмена</button>
+        <button onclick="confirmResetProgress()" class="flex-1 py-2.5 btn-r bg-err dark:bg-darkErr text-white text-sm font-semibold">Сбросить</button>
       </div>
     </div>
   </div>
 
-  <!-- Mobile Bottom Nav -->
-  <nav class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 border-t border-hairline dark:border-darkHairline">
-    <div class="grid grid-cols-4 h-16 px-2">
-      <button data-nav="theory" onclick="switchTab('theory')" class="nav-btn-m flex flex-col items-center justify-center gap-1 text-accent dark:text-darkAccent">
+  <!-- Unified Bottom Navigation (Desktop + Mobile, BotFather clean look) -->
+  <nav class="bottom-dock fixed bottom-0 inset-x-0 border-t border-hairline dark:border-darkHairline">
+    <div class="max-w-[680px] mx-auto grid grid-cols-4 h-16 px-2 gap-1">
+      <button data-nav="theory" onclick="switchTab('theory')" class="nav-btn-m my-1.5 btn-r flex flex-col items-center justify-center gap-0.5 text-accent dark:text-darkAccent bg-accentSoft/60 dark:bg-darkAccentSoft/60 transition-colors">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
         <span class="text-[10px] font-semibold">Теория</span>
       </button>
-      <button data-nav="circle" onclick="switchTab('circle')" class="nav-btn-m flex flex-col items-center justify-center gap-1 text-muted dark:text-darkMuted">
+      <button data-nav="circle" onclick="switchTab('circle')" class="nav-btn-m my-1.5 btn-r flex flex-col items-center justify-center gap-0.5 text-muted dark:text-darkMuted hover:text-ink dark:hover:text-darkInk transition-colors">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M3 12h18M12 3v18"/></svg>
         <span class="text-[10px] font-semibold">Круг</span>
       </button>
-      <button data-nav="training" onclick="switchTab('training')" class="nav-btn-m flex flex-col items-center justify-center gap-1 text-muted dark:text-darkMuted">
+      <button data-nav="training" onclick="switchTab('training')" class="nav-btn-m my-1.5 btn-r flex flex-col items-center justify-center gap-0.5 text-muted dark:text-darkMuted hover:text-ink dark:hover:text-darkInk transition-colors">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
         <span class="text-[10px] font-semibold">Тренировка</span>
       </button>
-      <button data-nav="progress" onclick="switchTab('progress')" class="nav-btn-m flex flex-col items-center justify-center gap-1 text-muted dark:text-darkMuted">
+      <button data-nav="progress" onclick="switchTab('progress')" class="nav-btn-m my-1.5 btn-r flex flex-col items-center justify-center gap-0.5 text-muted dark:text-darkMuted hover:text-ink dark:hover:text-darkInk transition-colors">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
         <span class="text-[10px] font-semibold">Прогресс</span>
       </button>
@@ -598,7 +611,80 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
 
   <script>
     // =========================================================================
-    // 1. DATABASE: 12 SECTIONS, 120+ EGE 2027 PROFILE MATH FORMULAS
+    // 0. FREE WEB AUDIO SYNTHESIZER & HAPTICS
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSound(kind = 'tap') {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const tone = (freq, start, dur, vol = 0.06, type = 'sine', endFreq = null) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now + start);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + start + dur);
+        gain.gain.setValueAtTime(0.0001, now + start);
+        gain.gain.linearRampToValueAtTime(vol, now + start + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur + 0.02);
+      };
+
+      try {
+        if (kind === 'tap') {
+          tone(520, 0, 0.045, 0.04, 'triangle', 320);
+        } else if (kind === 'flip') {
+          tone(360, 0, 0.07, 0.045, 'sine', 620);
+        } else if (kind === 'success') {
+          tone(523.25, 0, 0.14, 0.07, 'triangle');
+          tone(659.25, 0.07, 0.18, 0.07, 'triangle');
+        } else if (kind === 'error') {
+          tone(210, 0, 0.16, 0.07, 'sawtooth', 145);
+          tone(160, 0.08, 0.2, 0.06, 'sawtooth', 120);
+        } else if (kind === 'finish') {
+          tone(523.25, 0, 0.14, 0.07, 'triangle');
+          tone(659.25, 0.09, 0.14, 0.07, 'triangle');
+          tone(783.99, 0.18, 0.26, 0.08, 'triangle');
+        }
+      } catch (e) {}
+    }
+
+    function haptic(type = 'light', soundKind = null) {
+      if (state.hapticEnabled) {
+        try {
+          if (tg?.HapticFeedback) {
+            if (type === 'success' || type === 'error') tg.HapticFeedback.notificationOccurred(type);
+            else tg.HapticFeedback.impactOccurred(type);
+          } else if (navigator.vibrate) {
+            if (type === 'success') navigator.vibrate([18, 40, 24]);
+            else if (type === 'error') navigator.vibrate([45, 35, 45]);
+            else navigator.vibrate(12);
+          }
+        } catch (e) {}
+      }
+      if (soundKind) playSound(soundKind);
+      else if (type === 'success') playSound('success');
+      else if (type === 'error') playSound('error');
+      else playSound('tap');
+    }
+
+    // =========================================================================
+    // 1. DATABASE: FORMULAS + EGE PROFILE PRACTICE TASKS (PART 1 & PART 2)
     // =========================================================================
     const TOPICS = [
       { id: 'algebra', title: '1. Алгебра и степени' },
@@ -616,7 +702,6 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
     ];
 
     const FORMULAS = [
-      // 1. Алгебра и степени (12)
       { id: 'al1', topic: 'algebra', part: '1', title: 'Умножение степеней', tex: 'a^m \\cdot a^n = a^{m+n}', note: 'При одинаковых основаниях показатели складываются.', hint: 'Посчитайте общее число множителей a.' },
       { id: 'al2', topic: 'algebra', part: '1', title: 'Деление степеней', tex: '\\frac{a^m}{a^n} = a^{m-n},\\; a\\neq 0', note: 'Одинаковые множители в числителе и знаменателе сокращаются.', hint: 'Операция обратна умножению.' },
       { id: 'al3', topic: 'algebra', part: '1', title: 'Степень степени', tex: '(a^m)^n = a^{mn}', note: 'Показатели перемножаются.', hint: 'Сколько раз m сложится само с собой?' },
@@ -630,7 +715,6 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       { id: 'al11', topic: 'algebra', part: '1', title: 'Сумма и разность кубов', tex: 'a^3\\pm b^3=(a\\pm b)(a^2\\mp ab+b^2)', note: 'Во второй скобке нет двойки!', hint: 'В первой скобке знак как в условии.' },
       { id: 'al12', topic: 'algebra', part: '2', title: 'Куб суммы и разности', tex: '(a\\pm b)^3=a^3\\pm 3a^2b+3ab^2\\pm b^3', note: 'Коэффициенты треугольника Паскаля: 1, 3, 3, 1.', hint: 'Вспомните 3-ю строку треугольника Паскаля.' },
 
-      // 2. Логарифмы (12)
       { id: 'lg1', topic: 'log', part: '1', title: 'Определение и ОДЗ', tex: '\\log_a b = c \\iff a^c = b', note: 'ОДЗ: a > 0, a ≠ 1, b > 0.', hint: 'В какую степень возвести a, чтобы получить b?' },
       { id: 'lg2', topic: 'log', part: '1', title: 'Основное тождество', tex: 'a^{\\log_a b} = b', note: 'На ОДЗ: a > 0, a ≠ 1, b > 0.', hint: 'Степень и логарифм взаимно обратны.' },
       { id: 'lg3', topic: 'log', part: '1', title: 'Базовые значения', tex: '\\log_a 1 = 0,\\; \\log_a a = 1', note: 'Любое допустимое основание в нулевой степени равно 1.', hint: 'Чему равно a⁰?' },
@@ -644,7 +728,6 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       { id: 'lg11', topic: 'log', part: '1', title: 'Десятичный и натуральный', tex: '\\lg x = \\log_{10} x,\\; \\ln x = \\log_e x', note: 'e ≈ 2,71828.', hint: 'Основания 10 и e.' },
       { id: 'lg12', topic: 'log', part: '2', title: 'Метод рационализации', tex: '\\log_h f - \\log_h g \\sim (h-1)(f-g)', note: 'На ОДЗ: h > 0, h ≠ 1, f > 0, g > 0.', hint: 'Сравните h с единицей.' },
 
-      // 3. Тригонометрия (14)
       { id: 'tr1', topic: 'trig', part: '1', title: 'Основное тождество', tex: '\\sin^2\\alpha + \\cos^2\\alpha = 1', note: 'Теорема Пифагора на единичной окружности.', hint: 'Радиус круга равен 1.' },
       { id: 'tr2', topic: 'trig', part: '1', title: 'Тангенс и котангенс', tex: '\\operatorname{tg}\\alpha = \\frac{\\sin\\alpha}{\\cos\\alpha},\\; \\operatorname{ctg}\\alpha = \\frac{\\cos\\alpha}{\\sin\\alpha}', note: 'cos α ≠ 0 для tg, sin α ≠ 0 для ctg.', hint: 'tg = sin / cos.' },
       { id: 'tr3', topic: 'trig', part: '1', title: 'Связь tg и cos', tex: '1 + \\operatorname{tg}^2\\alpha = \\frac{1}{\\cos^2\\alpha}', note: 'Делим основное тождество на cos²α.', hint: 'Разделите sin²+cos²=1 на cos².' },
@@ -660,7 +743,6 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       { id: 'tr13', topic: 'trig', part: '2', title: 'Сумма и разность косинусов', tex: '\\cos\\alpha+\\cos\\beta=2\\cos\\frac{\\alpha+\\beta}{2}\\cos\\frac{\\alpha-\\beta}{2}', note: 'Разность: −2 sin((α+β)/2) sin((α−β)/2).', hint: 'В сумме оба косинуса.' },
       { id: 'tr14', topic: 'trig', part: '1', title: 'Формулы приведения', tex: '\\sin\\left(\\frac{\\pi}{2}+\\alpha\\right)=\\cos\\alpha,\\; \\cos(\\pi+\\alpha)=-\\cos\\alpha', note: 'Вертикальная ось меняет функцию, горизонтальная — нет.', hint: 'Знак смотрим по исходной функции.' },
 
-      // 4. Производная и исследование функций (12)
       { id: 'd1', topic: 'deriv', part: '1', title: 'Константа и x', tex: "(c)'=0,\\quad (x)'=1", note: 'Скорость изменения константы равна 0.', hint: 'Наклон горизонтальной прямой.' },
       { id: 'd2', topic: 'deriv', part: '1', title: 'Степенная функция', tex: "(x^n)'=nx^{n-1}", note: 'Работает при любых действительных n.', hint: 'Показатель вниз, степень на 1 меньше.' },
       { id: 'd3', topic: 'deriv', part: '1', title: 'Корень и обратная', tex: "(\\sqrt{x})'=\\frac{1}{2\\sqrt{x}},\\; \\left(\\frac{1}{x}\\right)'=-\\frac{1}{x^2}", note: 'Частные случаи n = 1/2 и n = −1.', hint: 'Перепишите как x^(1/2) и x^(−1).' },
@@ -674,7 +756,6 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       { id: 'd11', topic: 'deriv', part: '1', title: 'Угловой коэффициент касательной', tex: "k=f'(x_0)=\\operatorname{tg}\\alpha", note: 'Геометрический смысл производной (№8).', hint: 'Тангенс угла наклона прямой.' },
       { id: 'd12', topic: 'deriv', part: '1', title: 'Уравнение касательной', tex: "y=f(x_0)+f'(x_0)(x-x_0)", note: 'В точке касания x₀.', hint: 'Прямая через (x₀; f(x₀)) с наклоном f′(x₀).' },
 
-      // 5. Первообразная и интегралы (8)
       { id: 'in1', topic: 'integral', part: '1', title: 'Степенная функция', tex: '\\int x^n\\,dx=\\frac{x^{n+1}}{n+1}+C', note: 'При n ≠ −1.', hint: 'Степень увеличивается на 1.' },
       { id: 'in2', topic: 'integral', part: '1', title: 'Обратная величина', tex: '\\int \\frac{dx}{x}=\\ln|x|+C', note: 'Не забывайте модуль!', hint: 'Производная от ln|x| равна 1/x.' },
       { id: 'in3', topic: 'integral', part: '1', title: 'Экспонента', tex: '\\int e^x\\,dx=e^x+C', note: 'Остаётся самой собой.', hint: 'Обратная к (eˣ)′ = eˣ.' },
@@ -684,7 +765,6 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       { id: 'in7', topic: 'integral', part: '1', title: 'Площадь криволинейной трапеции', tex: 'S=\\int_a^b (f_{\\text{верх}}-f_{\\text{низ}})\\,dx', note: 'На отрезке [a; b].', hint: 'Из верхней кривой вычитается нижняя.' },
       { id: 'in8', topic: 'integral', part: '2', title: 'Линейный сдвиг аргумента', tex: '\\int f(kx+b)\\,dx = \\frac{1}{k}F(kx+b)+C', note: 'Компенсируем множитель k.', hint: 'Делим на коэффициент при x.' },
 
-      // 6. Планиметрия (12)
       { id: 'pl1', topic: 'planimetry', part: '1', title: 'Площадь треугольника', tex: 'S=\\frac{1}{2}ah=\\frac{1}{2}ab\\sin\\gamma', note: 'Половина произведения стороны на высоту.', hint: 'Треугольник — половина параллелограмма.' },
       { id: 'pl2', topic: 'planimetry', part: '1', title: 'Формула Герона', tex: 'S=\\sqrt{p(p-a)(p-b)(p-c)}', note: 'p = (a+b+c)/2 — полупериметр.', hint: 'Когда известны все 3 стороны.' },
       { id: 'pl3', topic: 'planimetry', part: '1', title: 'Площадь через r и R', tex: 'S=pr,\\quad S=\\frac{abc}{4R}', note: 'r — вписанная, R — описанная окружность.', hint: 'Полупериметр умножается на r.' },
@@ -698,7 +778,6 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       { id: 'pl11', topic: 'planimetry', part: '2', title: 'Теорема о хордах', tex: 'AE\\cdot EB=CE\\cdot ED', note: 'Пересекающиеся хорды в окружности.', hint: 'Произведения отрезков равны.' },
       { id: 'pl12', topic: 'planimetry', part: '2', title: 'Теорема Менелая', tex: '\\frac{AC_1}{C_1B}\\cdot\\frac{BA_1}{A_1C}\\cdot\\frac{CB_1}{B_1A}=1', note: 'Важна для №17.', hint: 'Обход по кругу: вершина-точка-вершина.' },
 
-      // 7. Стереометрия (10)
       { id: 'st1', topic: 'stereometry', part: '1', title: 'Объём призмы и цилиндра', tex: 'V=S_{\\text{осн}}\\cdot h,\\; V_{\\text{цил}}=\\pi R^2 h', note: 'Без коэффициента 1/3.', hint: 'Основание умножить на высоту.' },
       { id: 'st2', topic: 'stereometry', part: '1', title: 'Боковая площадь цилиндра', tex: 'S_{\\text{бок}}=2\\pi R h', note: 'Длина окружности на высоту.', hint: 'Развёртка — прямоугольник.' },
       { id: 'st3', topic: 'stereometry', part: '1', title: 'Объём пирамиды и конуса', tex: 'V=\\frac{1}{3}S_{\\text{осн}}\\cdot h', note: 'Всегда с коэффициентом 1/3.', hint: 'В 3 раза меньше призмы.' },
@@ -710,7 +789,6 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       { id: 'st9', topic: 'stereometry', part: '2', title: 'Объём усечённой пирамиды', tex: 'V=\\frac{1}{3}h(S_1+\\sqrt{S_1 S_2}+S_2)', note: 'Среднее геометрическое в середине.', hint: 'Три слагаемых в скобках.' },
       { id: 'st10', topic: 'stereometry', part: '1', title: 'Отношение объёмов подобных', tex: '\\frac{V_1}{V_2}=k^3,\\quad \\frac{S_1}{S_2}=k^2', note: 'Площади как k², объёмы как k³.', hint: 'Степень равна размерности.' },
 
-      // 8. Векторы и метод координат 2D/3D (8)
       { id: 'v1', topic: 'vectors', part: '1', title: 'Длина вектора', tex: '|\\vec{a}|=\\sqrt{x^2+y^2+z^2}', note: 'В 2D отбросьте z.', hint: 'Теорема Пифагора для координат.' },
       { id: 'v2', topic: 'vectors', part: '1', title: 'Координаты вектора AB', tex: '\\vec{AB}=(x_B-x_A;\\;y_B-y_A;\\;z_B-z_A)', note: 'Конец минус начало.', hint: 'Из координат B вычтите A.' },
       { id: 'v3', topic: 'vectors', part: '1', title: 'Скалярное произведение', tex: '\\vec{a}\\cdot\\vec{b}=x_1x_2+y_1y_2+z_1z_2=|\\vec{a}||\\vec{b}|\\cos\\varphi', note: 'Равно 0 при перпендикулярности.', hint: 'Сумма произведений одноимённых координат.' },
@@ -720,7 +798,6 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       { id: 'v7', topic: 'vectors', part: '2', title: 'Угол между плоскостями', tex: '\\cos\\varphi=\\frac{|\\vec{n}_1\\cdot\\vec{n}_2|}{|\\vec{n}_1|\\cdot|\\vec{n}_2|}', note: 'Берём модуль, чтобы получить острый угол.', hint: 'Нормали задают наклон плоскостей.' },
       { id: 'v8', topic: 'vectors', part: '2', title: 'Расстояние от точки до плоскости', tex: 'd=\\frac{|Ax_0+By_0+Cz_0+D|}{\\sqrt{A^2+B^2+C^2}}', note: 'В знаменателе длина нормали.', hint: 'Подставьте точку в уравнение плоскости.' },
 
-      // 9. Уравнения и неравенства (10)
       { id: 'eq1', topic: 'equations', part: '1', title: 'Дискриминант и корни', tex: 'x_{1,2}=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}', note: 'D > 0: 2 корня, D = 0: 1 корень.', hint: 'Под корнем b² − 4ac.' },
       { id: 'eq2', topic: 'equations', part: '1', title: 'Чётный дискриминант (D/4)', tex: 'x_{1,2}=\\frac{-k\\pm\\sqrt{k^2-ac}}{a},\\; k=\\frac{b}{2}', note: 'Упрощает счёт в 4 раза.', hint: 'Замените b на 2k.' },
       { id: 'eq3', topic: 'equations', part: '1', title: 'Теорема Виета', tex: 'x_1+x_2=-\\frac{b}{a},\\; x_1x_2=\\frac{c}{a}', note: 'При D ≥ 0.', hint: 'Минус в сумме, плюс в произведении.' },
@@ -732,7 +809,6 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       { id: 'eq9', topic: 'equations', part: '1', title: 'Определение модуля', tex: '|a|=\\begin{cases}a,&a\\ge 0\\\\-a,&a<0\\end{cases}', note: 'Всегда ≥ 0.', hint: 'Расстояние до нуля.' },
       { id: 'eq10', topic: 'equations', part: '2', title: 'Неравенство Коши (AM–GM)', tex: '\\frac{a+b}{2}\\ge\\sqrt{ab},\\; a,b\\ge 0', note: 'Равенство при a = b.', hint: 'Раскройте (√a − √b)² ≥ 0.' },
 
-      // 10. Текстовые задачи и экономика (8)
       { id: 'ec1', topic: 'economy', part: '1', title: 'Движение и работа', tex: 'S=v\\cdot t,\\quad A=p\\cdot t', note: 'При совместной работе производительности складываются.', hint: 'Полный объём работы берут за 1.' },
       { id: 'ec2', topic: 'economy', part: '1', title: 'Средняя скорость', tex: 'v_{\\text{ср}}=\\frac{S_{\\text{общ}}}{t_{\\text{общ}}}', note: 'НЕ среднее арифметическое скоростей!', hint: 'Весь путь поделите на всё время.' },
       { id: 'ec3', topic: 'economy', part: '1', title: 'Массовая доля вещества', tex: '\\omega=\\frac{m_{\\text{в-ва}}}{m_{\\text{р-ра}}}', note: 'В задачах на сплавы и растворы.', hint: 'Сохраняется масса чистого вещества.' },
@@ -742,7 +818,6 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       { id: 'ec7', topic: 'economy', part: '2', title: 'Аннуитетный платёж (№16)', tex: 'S\\cdot k^n - x\\frac{k^n-1}{k-1}=0', note: 'Равные выплаты x за n лет.', hint: 'Выплаты образуют геом. прогрессию.' },
       { id: 'ec8', topic: 'economy', part: '2', title: 'Переплата (дифф. платёж)', tex: 'P_{\\text{пер}}=\\frac{n+1}{2}\\cdot S\\cdot\\frac{r}{100}', note: 'Долг уменьшается на S/n каждый период.', hint: 'Сумма процентов — арифм. прогрессия.' },
 
-      // 11. Теория вероятностей и статистика (8)
       { id: 'pr1', topic: 'prob', part: '1', title: 'Классическая вероятность', tex: 'P(A)=\\frac{m}{n}', note: '0 ≤ P(A) ≤ 1.', hint: 'Благоприятные ко всем равновозможным.' },
       { id: 'pr2', topic: 'prob', part: '1', title: 'Противоположное событие', tex: 'P(\\bar{A})=1-P(A)', note: 'Для задач «хотя бы один».', hint: 'В сумме события дают 1.' },
       { id: 'pr3', topic: 'prob', part: '1', title: 'Сложение вероятностей', tex: 'P(A\\cup B)=P(A)+P(B)-P(A\\cap B)', note: 'Вычитаем пересечение для совместных.', hint: 'Круги Эйлера.' },
@@ -752,13 +827,116 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       { id: 'pr7', topic: 'prob', part: '1', title: 'Формула полной вероятности', tex: 'P(A)=\\sum P(H_i)\\cdot P(A\\mid H_i)', note: 'Гипотезы Hᵢ образуют полную группу.', hint: 'Сложите все ветви дерева вероятностей.' },
       { id: 'pr8', topic: 'prob', part: '1', title: 'Мат. ожидание', tex: 'M(X)=\\sum x_i\\cdot p_i', note: 'Для биномиального: np.', hint: 'Взвешенное среднее значений.' },
 
-      // 12. Комбинаторика и теория чисел (6)
       { id: 'cm1', topic: 'combo', part: '1', title: 'Сочетания', tex: 'C_n^k=\\frac{n!}{k!(n-k)!}', note: 'Порядок НЕ важен.', hint: 'Делим на k!.' },
       { id: 'cm2', topic: 'combo', part: '1', title: 'Размещения', tex: 'A_n^k=\\frac{n!}{(n-k)!}', note: 'Порядок важен.', hint: 'Без деления на k!.' },
       { id: 'cm3', topic: 'combo', part: '1', title: 'Перестановки', tex: 'P_n=n!', note: '0! = 1.', hint: 'Произведение от 1 до n.' },
       { id: 'cm4', topic: 'combo', part: '2', title: 'Связь НОД и НОК', tex: '\\gcd(a,b)\\cdot\\operatorname{lcm}(a,b)=a\\cdot b', note: 'Для натуральных чисел a, b.', hint: 'Произведение НОД и НОК.' },
       { id: 'cm5', topic: 'combo', part: '2', title: 'Число делителей', tex: 'n=p_1^{\\alpha_1}\\cdots p_k^{\\alpha_k}\\implies\\tau(n)=(\\alpha_1+1)\\cdots(\\alpha_k+1)', note: 'К каждой степени прибавляем 1 и перемножаем.', hint: 'Для каждого простого своя степень от 0 до α.' },
       { id: 'cm6', topic: 'combo', part: '2', title: 'Линейное диофантово уравнение', tex: 'ax+by=c\\implies\\gcd(a,b)\\mid c', note: 'Необходимое условие целых решений (№19).', hint: 'c должно делиться на НОД(a, b).' },
+    ];
+
+    const EGE_TASKS = [
+      // PART 1 (8 tasks)
+      {
+        id: 't1', part: '1', num: '№1', topic: 'Планиметрия',
+        statement: 'В треугольнике $ABC$ угол $C$ равен $90^\\circ$, $AB = 10$, $\\sin A = 0{,}6$. Найдите $AC$.',
+        answer: '8', accept: ['8', '8.0', '8,0'],
+        hint: 'Сначала найдите $BC = AB \\cdot \\sin A$, затем примените теорему Пифагора.',
+        solution: '$BC = 10 \\cdot 0{,}6 = 6$. По теореме Пифагора $AC = \\sqrt{AB^2 - BC^2} = \\sqrt{100 - 36} = \\sqrt{64} = 8$.'
+      },
+      {
+        id: 't2', part: '1', num: '№2', topic: 'Векторы',
+        statement: 'Даны векторы $\\vec{a}(3;\\,-4)$ и $\\vec{b}(6;\\,8)$. Найдите скалярное произведение $\\vec{a}\\cdot\\vec{b}$.',
+        answer: '-14', accept: ['-14', '−14'],
+        hint: 'Используйте формулу $x_1 x_2 + y_1 y_2$.',
+        solution: '$\\vec{a}\\cdot\\vec{b} = 3 \\cdot 6 + (-4) \\cdot 8 = 18 - 32 = -14$.'
+      },
+      {
+        id: 't3', part: '1', num: '№4', topic: 'Теория вероятностей',
+        statement: 'В сборнике билетов по математике всего $25$ билетов, в $10$ из них встречается вопрос по логарифмам. Найдите вероятность того, что в случайно выбранном билете НЕ встретится вопрос по логарифмам.',
+        answer: '0.6', accept: ['0.6', '0,6', '.6'],
+        hint: 'Найдите число благоприятных билетов: $25 - 10$.',
+        solution: 'Билетов без логарифмов $25 - 10 = 15$. Вероятность: $P = \\frac{15}{25} = \\frac{3}{5} = 0{,}6$.'
+      },
+      {
+        id: 't4', part: '1', num: '№6', topic: 'Логарифмическое уравнение',
+        statement: 'Найдите корень уравнения $\\log_2(3x - 5) = 4$.',
+        answer: '7', accept: ['7'],
+        hint: 'По определению логарифма $3x - 5 = 2^4$.',
+        solution: '$3x - 5 = 2^4 = 16 \\Rightarrow 3x = 21 \\Rightarrow x = 7$. Проверка ОДЗ: $3 \\cdot 7 - 5 = 16 > 0$.'
+      },
+      {
+        id: 't5', part: '1', num: '№7', topic: 'Вычисление выражений',
+        statement: 'Найдите значение выражения $\\log_5 75 - \\log_5 3$.',
+        answer: '2', accept: ['2'],
+        hint: 'Примените формулу разности логарифмов.',
+        solution: '$\\log_5 75 - \\log_5 3 = \\log_5\\left(\\frac{75}{3}\\right) = \\log_5 25 = 2$.'
+      },
+      {
+        id: 't6', part: '1', num: '№8', topic: 'Производная',
+        statement: 'Найдите угловой коэффициент касательной к графику функции $f(x) = x^3 - 4x + 1$ в точке $x_0 = 2$.',
+        answer: '8', accept: ['8'],
+        hint: 'Угловой коэффициент касательной равен $f\'(x_0)$.',
+        solution: '$f\'(x) = 3x^2 - 4$. Подставляем $x_0 = 2$: $f\'(2) = 3 \\cdot 4 - 4 = 8$.'
+      },
+      {
+        id: 't7', part: '1', num: '№10', topic: 'Текстовая задача (движение)',
+        statement: 'Первую половину пути автомобиль проехал со скоростью $60$ км/ч, а вторую — со скоростью $40$ км/ч. Найдите среднюю скорость автомобиля на протяжении всего пути (в км/ч).',
+        answer: '48', accept: ['48'],
+        hint: 'Средняя скорость НЕ равна среднему арифметическому. Возьмите весь путь за $2S$.',
+        solution: '$v_{\\text{ср}} = \\frac{2S}{\\frac{S}{60} + \\frac{S}{40}} = \\frac{2}{\\frac{2+3}{120}} = \\frac{240}{5} = 48$ км/ч.'
+      },
+      {
+        id: 't8', part: '1', num: '№12', topic: 'Экстремум функции',
+        statement: 'Найдите точку минимума функции $y = x^2 - 6x + 11$.',
+        answer: '3', accept: ['3'],
+        hint: 'Приравняйте производную $y\'$ к нулю (или найдите вершину параболы).',
+        solution: '$y\' = 2x - 6 = 0 \\Rightarrow x = 3$. При $x < 3$ производная отрицательна, при $x > 3$ положительна — это точка минимума.'
+      },
+
+      // PART 2 (6 tasks)
+      {
+        id: 't9', part: '2', num: '№13', topic: 'Тригонометрическое уравнение',
+        statement: 'а) Решите уравнение $2\\cos^2 x + 3\\sin x - 3 = 0$.<br>б) Найдите все корни, принадлежащие отрезку $\\left[\\frac{\\pi}{2};\\; \\frac{5\\pi}{2}\\right]$.',
+        answer: 'а) π/2+2πk; π/6+2πk; 5π/6+2πk | б) π/2; 5π/2; 13π/6',
+        hint: 'Замените $\\cos^2 x = 1 - \\sin^2 x$ и сделайте замену $t = \\sin x$.',
+        solution: '1. $2(1 - \\sin^2 x) + 3\\sin x - 3 = 0 \\Rightarrow 2\\sin^2 x - 3\\sin x + 1 = 0$.<br>2. Корни квадратного уравнения: $\\sin x = 1$ или $\\sin x = \\frac{1}{2}$.<br>3. Серии (пункт а): $x = \\frac{\\pi}{2} + 2\\pi k$, $x = \\frac{\\pi}{6} + 2\\pi n$, $x = \\frac{5\\pi}{6} + 2\\pi m$ ($k,n,m \\in \\mathbb{Z}$).<br>4. Отбор на $\\left[\\frac{\\pi}{2};\\; \\frac{5\\pi}{2}\\right]$ (пункт б): $\\frac{\\pi}{2},\\; \\frac{5\\pi}{6},\\; \\frac{13\\pi}{6},\\; \\frac{5\\pi}{2}$.'
+      },
+      {
+        id: 't10', part: '2', num: '№15', topic: 'Логарифмическое неравенство',
+        statement: 'Решите неравенство $\\log_2(x - 1) + \\log_2(x - 3) \\le 3$.',
+        answer: '(3; 5]',
+        hint: 'Обязательно выпишите ОДЗ до объединения логарифмов.',
+        solution: '1. ОДЗ: $x - 1 > 0$ и $x - 3 > 0 \\Rightarrow x > 3$.<br>2. $\\log_2((x-1)(x-3)) \\le \\log_2 8 \\Rightarrow x^2 - 4x + 3 \\le 8 \\Rightarrow x^2 - 4x - 5 \\le 0$.<br>3. Корни: $-1$ и $5$, значит $x \\in [-1;\\; 5]$.<br>4. С учётом ОДЗ ($x > 3$) получаем ответ: $(3;\\; 5]$.'
+      },
+      {
+        id: 't11', part: '2', num: '№16', topic: 'Экономическая задача (кредит)',
+        statement: 'В июле планируется взять кредит на сумму $100$ тыс. рублей на $2$ года под $10\\%$ годовых. В январе следующего года долг возрастает на $10\\%$, с февраля по июнь выплачивается часть долга так, чтобы долг уменьшался равномерно. Найдите общую сумму выплат.',
+        answer: '115 тыс. руб.',
+        hint: 'Используйте формулу переплаты для дифференцированного платежа: $P_{\\text{пер}} = \\frac{n+1}{2} \\cdot S \\cdot \\frac{r}{100}$.',
+        solution: '1. Долг после 1-го года: $100 \\to 110$, выплата $50 + 10 = 60$ тыс. руб. (остаток $50$).<br>2. Долг после 2-го года: $50 \\to 55$, выплата $50 + 5 = 55$ тыс. руб.<br>3. Общая сумма выплат: $60 + 55 = 115$ тыс. руб. (переплата $15$ тыс. руб.).'
+      },
+      {
+        id: 't12', part: '2', num: '№17', topic: 'Планиметрия (доказательство и расчёт)',
+        statement: 'В прямоугольном треугольнике $ABC$ с прямым углом $C$ катеты равны $AC = 6$ и $BC = 8$. Найдите радиусы вписанной ($r$) и описанной ($R$) окружностей.',
+        answer: 'r = 2, R = 5',
+        hint: 'Сначала найдите гипотенузу $AB$, затем используйте формулы для прямоугольного треугольника.',
+        solution: '1. $AB = \\sqrt{6^2 + 8^2} = 10$.<br>2. $R = \\frac{AB}{2} = 5$.<br>3. $r = \\frac{AC + BC - AB}{2} = \\frac{6 + 8 - 10}{2} = 2$.'
+      },
+      {
+        id: 't13', part: '2', num: '№18', topic: 'Параметр',
+        statement: 'При каком значении параметра $a$ уравнение $x^2 - 2ax + a + 2 = 0$ имеет ровно один корень?',
+        answer: 'a = -1; a = 2',
+        hint: 'Квадратное уравнение имеет ровно один корень, когда $D = 0$ (или $D/4 = 0$).',
+        solution: '1. $D/4 = (-a)^2 - (a + 2) = a^2 - a - 2 = 0$.<br>2. $(a - 2)(a + 1) = 0 \\Rightarrow a = -1$ или $a = 2$.'
+      },
+      {
+        id: 't14', part: '2', num: '№19', topic: 'Теория чисел',
+        statement: 'Найдите количество всех натуральных делителей числа $n = 360$.',
+        answer: '24',
+        hint: 'Разложите $360$ на простые множители и примените формулу $\\tau(n) = (\\alpha_1+1)\\cdots(\\alpha_k+1)$.',
+        solution: '1. $360 = 2^3 \\cdot 3^2 \\cdot 5^1$.<br>2. Число делителей: $(3+1)(2+1)(1+1) = 4 \\cdot 3 \\cdot 2 = 24$.'
+      },
     ];
 
     const CIRCLE_POINTS = [
@@ -800,6 +978,8 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
         streak: 1,
         lastDate: new Date().toDateString(),
         themeMode: 'auto',
+        soundEnabled: true,
+        hapticEnabled: true,
       };
     }
 
@@ -820,8 +1000,7 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       const base = prev || { ef: 2.5, interval: 0, reps: 0, dueAt: Date.now() };
       let { ef, interval, reps } = base;
       if (quality < 3) {
-        reps = 0;
-        interval = 1;
+        reps = 0; interval = 1;
       } else {
         if (reps === 0) interval = 1;
         else if (reps === 1) interval = 6;
@@ -832,18 +1011,17 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       return { ef, interval, reps, dueAt: Date.now() + interval * DAY_MS };
     }
 
-    function awardXP(formulaId, basePoints, isCorrect) {
+    function awardXP(itemId, basePoints, isCorrect) {
       state.answeredTotal += 1;
       if (isCorrect) state.answeredCorrect += 1;
       const now = Date.now();
-      const last = state.lastAnsweredAt[formulaId] || 0;
-      const cooldownMs = 60000; // 60 sec anti-farm cooldown
+      const last = state.lastAnsweredAt[itemId] || 0;
       let gained = 0;
-      if (isCorrect && now - last >= cooldownMs) {
+      if (isCorrect && now - last >= 60000) {
         gained = Math.min(40, Math.max(5, basePoints));
         state.xp += gained;
-        state.lastAnsweredAt[formulaId] = now;
-        enqueueSync('xp_award', { formulaId, gained, ts: now });
+        state.lastAnsweredAt[itemId] = now;
+        enqueueSync('xp_award', { itemId, gained, ts: now });
       }
       return gained;
     }
@@ -859,19 +1037,41 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
         if (tg?.CloudStorage?.setItem) {
           tg.CloudStorage.setItem('formatika_state_v1', JSON.stringify({
             known: state.known, review: state.review, sm2: state.sm2,
-            xp: state.xp, streak: state.streak, lastDate: state.lastDate, themeMode: state.themeMode
+            xp: state.xp, streak: state.streak, lastDate: state.lastDate,
+            themeMode: state.themeMode, soundEnabled: state.soundEnabled, hapticEnabled: state.hapticEnabled
           }));
         }
       } catch (e) {}
       updateProgressUI();
     }
 
-    function haptic(type = 'light') {
-      try {
-        if (!tg?.HapticFeedback) return;
-        if (type === 'success' || type === 'error') tg.HapticFeedback.notificationOccurred(type);
-        else tg.HapticFeedback.impactOccurred(type);
-      } catch (e) {}
+    function updateSettingSwitches() {
+      const sTrack = document.getElementById('sound-switch');
+      const sThumb = document.getElementById('sound-thumb');
+      if (sTrack && sThumb) {
+        sTrack.className = `switch-track relative inline-flex h-7 w-12 shrink-0 items-center rounded-xl p-1 ${state.soundEnabled ? 'bg-accent dark:bg-darkAccent' : 'bg-hairline dark:bg-darkHairline'}`;
+        sThumb.className = `switch-thumb inline-block h-5 w-5 rounded-lg bg-white ${state.soundEnabled ? 'translate-x-5' : 'translate-x-0'}`;
+      }
+      const hTrack = document.getElementById('haptic-switch');
+      const hThumb = document.getElementById('haptic-thumb');
+      if (hTrack && hThumb) {
+        hTrack.className = `switch-track relative inline-flex h-7 w-12 shrink-0 items-center rounded-xl p-1 ${state.hapticEnabled ? 'bg-accent dark:bg-darkAccent' : 'bg-hairline dark:bg-darkHairline'}`;
+        hThumb.className = `switch-thumb inline-block h-5 w-5 rounded-lg bg-white ${state.hapticEnabled ? 'translate-x-5' : 'translate-x-0'}`;
+      }
+    }
+
+    function toggleSoundSetting() {
+      state.soundEnabled = !state.soundEnabled;
+      updateSettingSwitches();
+      saveState();
+      if (state.soundEnabled) playSound('success');
+    }
+
+    function toggleHapticSetting() {
+      state.hapticEnabled = !state.hapticEnabled;
+      updateSettingSwitches();
+      saveState();
+      if (state.hapticEnabled) haptic('light');
     }
 
     function syncTgColors() {
@@ -890,11 +1090,8 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
 
       document.documentElement.classList.toggle('dark', isDark);
       const map = { auto: 'Авто', light: 'Светлая', dark: 'Тёмная' };
-      const lbl = map[mode] || 'Авто';
-      const el1 = document.getElementById('theme-mode-label');
-      const el2 = document.getElementById('prog-theme-label');
-      if (el1) el1.textContent = lbl;
-      if (el2) el2.textContent = lbl;
+      const el = document.getElementById('prog-theme-label');
+      if (el) el.textContent = map[mode] || 'Авто';
       syncTgColors();
     }
 
@@ -907,65 +1104,37 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
     }
 
     function initTelegram() {
-      const isTg = Boolean(tg && tg.initDataUnsafe && (tg.initDataUnsafe.user || tg.initData));
-      const dot = document.getElementById('env-dot');
-      const lbl = document.getElementById('env-label');
-      const cloudLbl = document.getElementById('cloud-status-label');
-
-      if (isTg) {
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-accent dark:bg-darkAccent';
-        lbl.textContent = 'TG';
-      } else {
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-hint dark:bg-darkHint';
-        lbl.textContent = 'Demo';
-      }
-
-      if (tg) {
-        try {
-          const isMobileTg = ['ios', 'android'].includes(String(tg.platform || '').toLowerCase());
-          if (isTg || isMobileTg) document.documentElement.classList.add('tg-webapp');
-
-          const syncTgInsets = () => {
-            const safeTop = Number(tg.safeAreaInset?.top || 0);
-            const contentTop = Number(tg.contentSafeAreaInset?.top || 0);
-            const rootStyle = document.documentElement.style;
-            if (safeTop > 0) rootStyle.setProperty('--tg-safe-top', `${safeTop}px`);
-            if (contentTop > 0) rootStyle.setProperty('--tg-content-safe-top', `${contentTop}px`);
-            const effectiveTop = Math.max(safeTop, contentTop);
-            if (effectiveTop > 0 && isMobileTg) {
-              rootStyle.setProperty('--tg-header-pad-left', '88px');
-              rootStyle.setProperty('--tg-header-pad-right', '92px');
+      if (!tg) return;
+      try {
+        const syncTgInsets = () => {
+          const safeTop = Number(tg.safeAreaInset?.top || 0);
+          const contentTop = Number(tg.contentSafeAreaInset?.top || 0);
+          const rootStyle = document.documentElement.style;
+          if (safeTop > 0) rootStyle.setProperty('--tg-safe-top', `${safeTop}px`);
+          if (contentTop > 0) rootStyle.setProperty('--tg-content-safe-top', `${contentTop}px`);
+        };
+        tg.ready();
+        tg.expand();
+        syncTgInsets();
+        tg.onEvent?.('safeAreaChanged', syncTgInsets);
+        tg.onEvent?.('contentSafeAreaChanged', syncTgInsets);
+        tg.onEvent?.('themeChanged', () => { if (state.themeMode === 'auto') applyThemeMode(); });
+        if (tg.CloudStorage?.getItem) {
+          tg.CloudStorage.getItem('formatika_state_v1', (err, val) => {
+            if (!err && val) {
+              try {
+                const cloud = JSON.parse(val);
+                if ((cloud.xp || 0) > state.xp) {
+                  state = { ...state, ...cloud };
+                  applyThemeMode();
+                  updateSettingSwitches();
+                  updateProgressUI();
+                }
+              } catch (e) {}
             }
-          };
-
-          tg.ready();
-          tg.expand();
-          syncTgInsets();
-          tg.onEvent?.('safeAreaChanged', syncTgInsets);
-          tg.onEvent?.('contentSafeAreaChanged', syncTgInsets);
-          if (typeof tg.requestFullscreen === 'function' && tg.platform && tg.platform !== 'unknown') tg.requestFullscreen();
-          tg.onEvent?.('themeChanged', () => { if (state.themeMode === 'auto') applyThemeMode(); });
-          if (tg.CloudStorage?.getItem) {
-            if (cloudLbl) cloudLbl.textContent = 'Подключён (Telegram CloudStorage)';
-            tg.CloudStorage.getItem('formatika_state_v1', (err, val) => {
-              if (!err && val) {
-                try {
-                  const cloud = JSON.parse(val);
-                  if ((cloud.xp || 0) > state.xp) {
-                    state = { ...state, ...cloud };
-                    applyThemeMode();
-                    updateProgressUI();
-                  }
-                } catch (e) {}
-              }
-            });
-          } else if (cloudLbl) {
-            cloudLbl.textContent = 'Локальный режим (localStorage)';
-          }
-        } catch (e) {}
-      } else if (cloudLbl) {
-        cloudLbl.textContent = 'Локальный режим (localStorage)';
-      }
+          });
+        }
+      } catch (e) {}
     }
 
     function checkStreak() {
@@ -976,37 +1145,26 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
         state.lastDate = today;
         saveState();
       }
-      document.getElementById('header-streak').textContent = `${state.streak} дн.`;
     }
 
     // =========================================================================
-    // 3. KATEX RENDERER WITH PLAIN-TEXT FALLBACK
+    // 3. KATEX RENDERER
     // =========================================================================
     function renderTex(tex, el, displayMode = false) {
       if (!el) return;
       if (window.katex) {
         try { katex.render(tex, el, { displayMode, throwOnError: false }); return; } catch (e) {}
       }
-      el.textContent = tex
-        .replace(/\\text\{([^}]+)\}/g, '$1')
-        .replace(/\\operatorname\{([^}]+)\}/g, '$1')
-        .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)')
-        .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
-        .replace(/\\pi/g, 'π').replace(/\\alpha/g, 'α').replace(/\\beta/g, 'β').replace(/\\gamma/g, 'γ')
-        .replace(/\\cdot/g, '·').replace(/\\neq/g, '≠').replace(/\\ge/g, '≥').replace(/\\le/g, '≤')
-        .replace(/\\pm/g, '±').replace(/\\mp/g, '∓').replace(/\\infty/g, '∞')
-        .replace(/[{}]/g, '');
+      el.textContent = tex.replace(/\\text\{([^}]+)\}/g, '$1').replace(/\\operatorname\{([^}]+)\}/g, '$1').replace(/[{}]/g, '');
     }
 
     function renderMath(el) {
-      const root = el || document.body;
       if (window.renderMathInElement) {
         try {
-          renderMathInElement(root, {
+          renderMathInElement(el || document.body, {
             delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
             throwOnError: false
           });
-          return;
         } catch (e) {}
       }
     }
@@ -1014,30 +1172,22 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
     // =========================================================================
     // 4. NAVIGATION
     // =========================================================================
-    let activeTab = 'theory';
     function switchTab(tab) {
-      activeTab = tab;
       haptic('light');
       ['theory', 'circle', 'training', 'progress'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
       });
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        const active = b.dataset.nav === tab;
-        b.className = active
-          ? 'nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-accent text-white dark:bg-darkAccent'
-          : 'nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors text-muted dark:text-darkMuted hover:text-ink dark:hover:text-darkInk';
-      });
       document.querySelectorAll('.nav-btn-m').forEach(b => {
         const active = b.dataset.nav === tab;
         b.className = active
-          ? 'nav-btn-m flex flex-col items-center justify-center gap-1 text-accent dark:text-darkAccent'
-          : 'nav-btn-m flex flex-col items-center justify-center gap-1 text-muted dark:text-darkMuted';
+          ? 'nav-btn-m my-1.5 btn-r flex flex-col items-center justify-center gap-0.5 text-accent dark:text-darkAccent bg-accentSoft/60 dark:bg-darkAccentSoft/60 transition-colors'
+          : 'nav-btn-m my-1.5 btn-r flex flex-col items-center justify-center gap-0.5 text-muted dark:text-darkMuted hover:text-ink dark:hover:text-darkInk transition-colors';
       });
       if (tg?.BackButton) {
         if (tab === 'theory') tg.BackButton.hide();
         else { tg.BackButton.show(); tg.BackButton.onClick(() => switchTab('theory')); }
       }
-      if (tab === 'progress') updateProgressUI();
+      if (tab === 'progress') { updateSettingSwitches(); updateProgressUI(); }
       if (tab === 'circle') selectCirclePoint(circleSelectedDeg, false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1045,8 +1195,7 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
     // =========================================================================
     // 5. THEORY TAB
     // =========================================================================
-    let theoryFilter = 'all';
-    let theoryTopicFilter = 'all';
+    let theoryFilter = 'all', theoryTopicFilter = 'all';
 
     function setTheoryFilter(f) {
       theoryFilter = f;
@@ -1054,28 +1203,30 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       document.querySelectorAll('.tfilter-btn').forEach(b => {
         const on = b.dataset.tfilter === f;
         b.className = on
-          ? 'tfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface dark:bg-darkSurface text-ink dark:text-darkInk border border-hairline dark:border-darkHairline'
-          : 'tfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-muted dark:text-darkMuted';
+          ? 'tfilter-btn px-3.5 py-2 btn-r text-xs font-semibold bg-surface dark:bg-darkSurface text-ink dark:text-darkInk border border-hairline dark:border-darkHairline'
+          : 'tfilter-btn px-3.5 py-2 btn-r text-xs font-medium text-muted dark:text-darkMuted';
       });
       renderTheory();
     }
 
     function setTheoryTopicChip(id) {
       theoryTopicFilter = id;
+      haptic('light');
       renderTheoryChips();
       renderTheory();
     }
 
     function renderTheoryChips() {
       const box = document.getElementById('theory-chips');
-      box.innerHTML = `<button onclick="setTheoryTopicChip('all')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${theoryTopicFilter === 'all' ? 'bg-accent text-white border-accent dark:bg-darkAccent dark:border-darkAccent' : 'bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline text-muted dark:text-darkMuted'}">Все (${FORMULAS.length})</button>` +
+      box.innerHTML = `<button onclick="setTheoryTopicChip('all')" class="shrink-0 px-3.5 py-2 btn-r text-xs font-semibold border transition-colors ${theoryTopicFilter === 'all' ? 'bg-accent text-white border-accent dark:bg-darkAccent dark:border-darkAccent' : 'bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline text-muted dark:text-darkMuted'}">Все (${FORMULAS.length})</button>` +
         TOPICS.map(t => {
           const on = theoryTopicFilter === t.id;
-          return `<button onclick="setTheoryTopicChip('${t.id}')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${on ? 'bg-accent text-white border-accent dark:bg-darkAccent dark:border-darkAccent' : 'bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline text-muted dark:text-darkMuted'}">${t.title.replace(/^\d+\.\s*/, '')}</button>`;
+          return `<button onclick="setTheoryTopicChip('${t.id}')" class="shrink-0 px-3.5 py-2 btn-r text-xs font-semibold border transition-colors ${on ? 'bg-accent text-white border-accent dark:bg-darkAccent dark:border-darkAccent' : 'bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline text-muted dark:text-darkMuted'}">${t.title.replace(/^\d+\.\s*/, '')}</button>`;
         }).join('');
     }
 
     function expandAllTheory(open) {
+      haptic('light');
       document.querySelectorAll('#theory-list .accordion-item').forEach(el => el.classList.toggle('open', open));
     }
 
@@ -1102,18 +1253,18 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
               <div class="space-y-1.5 flex-1 min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-semibold text-sm">${f.title}</span>
-                  <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md ${f.part === '2' ? 'bg-accentSoft dark:bg-darkAccentSoft text-accent dark:text-darkAccent' : 'bg-paper dark:bg-darkBg text-muted dark:text-darkMuted'}">Часть ${f.part}</span>
+                  <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 btn-r ${f.part === '2' ? 'bg-accentSoft dark:bg-darkAccentSoft text-accent dark:text-darkAccent' : 'bg-paper dark:bg-darkBg text-muted dark:text-darkMuted'}">Часть ${f.part}</span>
                 </div>
                 <div class="py-2 overflow-x-auto overflow-y-visible text-sm sm:text-base" data-tex="${f.tex.replace(/"/g, '&quot;')}"></div>
                 <p class="text-xs text-muted dark:text-darkMuted leading-relaxed">${f.note}</p>
               </div>
-              <button onclick="toggleFormulaKnown('${f.id}')" class="shrink-0 self-start sm:self-center px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${state.known.includes(f.id) ? 'bg-accent text-white border-accent dark:bg-darkAccent dark:border-darkAccent' : 'bg-paper dark:bg-darkBg border-hairline dark:border-darkHairline text-muted dark:text-darkMuted hover:border-accent'}">${state.known.includes(f.id) ? 'Знаю' : 'Отметить'}</button>
+              <button onclick="toggleFormulaKnown('${f.id}')" class="shrink-0 self-start sm:self-center px-3.5 py-2 btn-r text-xs font-semibold border transition-colors ${state.known.includes(f.id) ? 'bg-accent text-white border-accent dark:bg-darkAccent dark:border-darkAccent' : 'bg-paper dark:bg-darkBg border-hairline dark:border-darkHairline text-muted dark:text-darkMuted hover:border-accent'}">${state.known.includes(f.id) ? 'Знаю' : 'Отметить'}</button>
             </div>
           `).join('');
 
           return `
             <div class="accordion-item ${openCls} bento bg-surface dark:bg-darkSurface border-hairline dark:border-darkHairline overflow-hidden">
-              <button onclick="this.parentElement.classList.toggle('open')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-paper/60 dark:hover:bg-darkBg/40 transition-colors">
+              <button onclick="this.parentElement.classList.toggle('open');haptic('light')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-paper/60 dark:hover:bg-darkBg/40 transition-colors">
                 <div>
                   <h2 class="font-display font-bold text-sm sm:text-base">${t.title}</h2>
                   <p class="text-xs text-muted dark:text-darkMuted mt-0.5">${items.length} формул</p>
@@ -1130,39 +1281,33 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
     }
 
     function toggleFormulaKnown(id) {
-      haptic('light');
       if (state.known.includes(id)) {
         state.known = state.known.filter(x => x !== id);
+        haptic('light');
       } else {
         state.known.push(id);
         state.review = state.review.filter(x => x !== id);
         awardXP(id, 5, true);
+        haptic('success');
       }
       saveState();
       renderTheory();
     }
 
     // =========================================================================
-    // 6. INTERACTIVE UNIT CIRCLE (16 POINTS)
+    // 6. INTERACTIVE UNIT CIRCLE
     // =========================================================================
-    let circleMode = 'ref';
-    let circleSelectedDeg = 30;
-    let circleExamTarget = null;
-    let circleExamScore = 0;
-    let circleHighlightWrong = null;
-    let circleHighlightCorrect = null;
+    let circleMode = 'ref', circleSelectedDeg = 30, circleExamTarget = null, circleExamScore = 0;
+    let circleHighlightWrong = null, circleHighlightCorrect = null;
 
     function buildUnitCircle() {
       const layer = document.getElementById('circle-points-layer');
       layer.innerHTML = '';
-      const R = 110;
       CIRCLE_POINTS.forEach(pt => {
         const rad = pt.deg * Math.PI / 180;
-        const x = R * Math.cos(rad);
-        const y = -R * Math.sin(rad);
         const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        c.setAttribute('cx', x.toFixed(2));
-        c.setAttribute('cy', y.toFixed(2));
+        c.setAttribute('cx', (110 * Math.cos(rad)).toFixed(2));
+        c.setAttribute('cy', (-110 * Math.sin(rad)).toFixed(2));
         c.setAttribute('r', '6');
         c.setAttribute('class', 'unit-point');
         c.setAttribute('data-deg', pt.deg);
@@ -1179,26 +1324,19 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       const err = isDark ? '#C85A5A' : '#9B2C2C';
       document.querySelectorAll('#circle-points-layer circle').forEach(c => {
         const deg = Number(c.getAttribute('data-deg'));
-        if (circleHighlightWrong !== null && deg === circleHighlightWrong) {
-          c.setAttribute('fill', err); c.setAttribute('r', '8');
-        } else if (circleHighlightCorrect !== null && deg === circleHighlightCorrect) {
-          c.setAttribute('fill', acc); c.setAttribute('r', '8.5');
-        } else if (deg === circleSelectedDeg && circleHighlightWrong === null) {
-          c.setAttribute('fill', acc); c.setAttribute('r', '7.5');
-        } else {
-          c.setAttribute('fill', def); c.setAttribute('r', '5.5');
-        }
+        if (circleHighlightWrong !== null && deg === circleHighlightWrong) { c.setAttribute('fill', err); c.setAttribute('r', '8'); }
+        else if (circleHighlightCorrect !== null && deg === circleHighlightCorrect) { c.setAttribute('fill', acc); c.setAttribute('r', '8.5'); }
+        else if (deg === circleSelectedDeg && circleHighlightWrong === null) { c.setAttribute('fill', acc); c.setAttribute('r', '7.5'); }
+        else { c.setAttribute('fill', def); c.setAttribute('r', '5.5'); }
       });
     }
 
-    function selectCirclePoint(deg, playHaptic = true) {
-      circleSelectedDeg = deg;
-      circleHighlightWrong = null;
-      circleHighlightCorrect = null;
+    function selectCirclePoint(deg, playH = true) {
+      circleSelectedDeg = deg; circleHighlightWrong = null; circleHighlightCorrect = null;
       const pt = CIRCLE_POINTS.find(p => p.deg === deg) || CIRCLE_POINTS[0];
-      const R = 110, rad = pt.deg * Math.PI / 180;
-      const x = R * Math.cos(rad), y = -R * Math.sin(rad);
-      if (playHaptic) haptic('light');
+      const rad = pt.deg * Math.PI / 180;
+      const x = 110 * Math.cos(rad), y = -110 * Math.sin(rad);
+      if (playH) haptic('light');
 
       document.getElementById('proj-radius').setAttribute('x2', x.toFixed(2));
       document.getElementById('proj-radius').setAttribute('y2', y.toFixed(2));
@@ -1228,48 +1366,33 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       if (circleMode !== 'exam' || !circleExamTarget) { haptic('light'); return; }
       const pt = CIRCLE_POINTS.find(p => p.deg === deg);
       const tPt = circleExamTarget.pt;
-      let ok = false;
-      if (circleExamTarget.type === 'angle') ok = deg === tPt.deg;
-      else if (circleExamTarget.type === 'sin') ok = pt.sin === tPt.sin;
-      else if (circleExamTarget.type === 'cos') ok = pt.cos === tPt.cos;
+      let ok = (circleExamTarget.type === 'angle' && deg === tPt.deg) ||
+               (circleExamTarget.type === 'sin' && pt.sin === tPt.sin) ||
+               (circleExamTarget.type === 'cos' && pt.cos === tPt.cos);
 
       const fb = document.getElementById('circle-feedback-box');
       if (ok) {
-        haptic('success');
-        circleExamScore++;
-        awardXP(`circle_${tPt.deg}`, 10, true);
-        saveState();
+        haptic('success'); circleExamScore++; awardXP(`circle_${tPt.deg}`, 10, true); saveState();
         document.getElementById('circle-exam-status').textContent = `Счёт: ${circleExamScore}`;
-        fb.className = 'rounded-xl p-3.5 bg-accentSoft dark:bg-darkAccentSoft border border-accent/35 text-xs leading-relaxed text-ink dark:text-darkInk';
-        fb.innerHTML = `<strong class="text-accent dark:text-darkAccent">Верно!</strong> Точка ${pt.deg}° (${pt.q}). Переход к следующему вопросу...`;
+        fb.className = 'btn-r p-3.5 bg-accentSoft dark:bg-darkAccentSoft border border-accent/35 text-xs leading-relaxed text-ink dark:text-darkInk';
+        fb.innerHTML = `<strong class="text-accent dark:text-darkAccent">Верно!</strong> Точка ${pt.deg}° (${pt.q}).`;
         setTimeout(() => { if (circleMode === 'exam') nextCircleQuestion(); }, 950);
       } else {
-        haptic('error');
-        awardXP(`circle_${tPt.deg}`, 0, false);
-        circleHighlightWrong = deg;
-        circleHighlightCorrect = tPt.deg;
-        updateCircleDotColors();
-        fb.className = 'rounded-xl p-3.5 bg-errSoft dark:bg-darkErrSoft border border-err/30 text-xs leading-relaxed text-ink dark:text-darkInk space-y-1';
-        fb.innerHTML = `<p><strong class="text-err dark:text-darkErr">Ошибка:</strong> вы выбрали <b>${pt.deg}°</b> (${pt.q}), верная точка подсвечена терракотовым — <b>${tPt.deg}°</b> (${tPt.q}).</p><p class="text-muted dark:text-darkMuted">${tPt.hint}</p>`;
+        haptic('error'); awardXP(`circle_${tPt.deg}`, 0, false);
+        circleHighlightWrong = deg; circleHighlightCorrect = tPt.deg; updateCircleDotColors();
+        fb.className = 'btn-r p-3.5 bg-errSoft dark:bg-darkErrSoft border border-err/30 text-xs leading-relaxed text-ink dark:text-darkInk space-y-1';
+        fb.innerHTML = `<p><strong class="text-err dark:text-darkErr">Ошибка:</strong> выбрано <b>${pt.deg}°</b>, верно — <b>${tPt.deg}°</b>.</p><p class="text-muted dark:text-darkMuted">${tPt.hint}</p>`;
       }
     }
 
     function setCircleMode(mode) {
-      circleMode = mode;
-      document.getElementById('cmode-ref').className = mode === 'ref' ? 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-accent dark:bg-darkAccent text-white' : 'px-4 py-1.5 rounded-lg text-xs font-semibold text-muted dark:text-darkMuted';
-      document.getElementById('cmode-exam').className = mode === 'exam' ? 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-accent dark:bg-darkAccent text-white' : 'px-4 py-1.5 rounded-lg text-xs font-semibold text-muted dark:text-darkMuted';
+      circleMode = mode; haptic('light');
+      document.getElementById('cmode-ref').className = mode === 'ref' ? 'px-4 py-2 btn-r text-xs font-semibold bg-accent dark:bg-darkAccent text-white' : 'px-4 py-2 btn-r text-xs font-semibold text-muted dark:text-darkMuted';
+      document.getElementById('cmode-exam').className = mode === 'exam' ? 'px-4 py-2 btn-r text-xs font-semibold bg-accent dark:bg-darkAccent text-white' : 'px-4 py-2 btn-r text-xs font-semibold text-muted dark:text-darkMuted';
       document.getElementById('circle-exam-bar').classList.toggle('hidden', mode !== 'exam');
       document.getElementById('circle-hint-box').classList.remove('open');
-      if (mode === 'exam') {
-        circleExamScore = 0;
-        document.getElementById('circle-exam-status').textContent = 'Счёт: 0';
-        nextCircleQuestion();
-      } else {
-        circleHighlightWrong = null; circleHighlightCorrect = null; updateCircleDotColors();
-        const fb = document.getElementById('circle-feedback-box');
-        fb.className = 'rounded-xl p-3.5 bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-xs leading-relaxed text-muted dark:text-darkMuted';
-        fb.textContent = 'Нажмите на любую точку окружности, чтобы увидеть точные значения и проекции на оси sin и cos.';
-      }
+      if (mode === 'exam') { circleExamScore = 0; document.getElementById('circle-exam-status').textContent = 'Счёт: 0'; nextCircleQuestion(); }
+      else { circleHighlightWrong = null; circleHighlightCorrect = null; updateCircleDotColors(); }
     }
 
     function toggleCircleHint() { haptic('light'); document.getElementById('circle-hint-box').classList.toggle('open'); }
@@ -1283,21 +1406,18 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       circleExamTarget = { type, pt };
       const pEl = document.getElementById('circle-exam-prompt');
       const hEl = document.getElementById('circle-hint-text');
-      if (type === 'angle') { renderTex(`\\alpha = ${pt.rad}`, pEl, false); hEl.textContent = `Эта точка: ${pt.q}. Вспомните долю полного оборота 2π.`; }
-      else if (type === 'sin') { renderTex(`\\sin x = ${pt.sin}`, pEl, false); hEl.textContent = `sin x — вертикальная координата (ось OY).`; }
-      else { renderTex(`\\cos x = ${pt.cos}`, pEl, false); hEl.textContent = `cos x — горизонтальная координата (ось OX).`; }
-      const fb = document.getElementById('circle-feedback-box');
-      fb.className = 'rounded-xl p-3.5 bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline text-xs leading-relaxed text-muted dark:text-darkMuted';
-      fb.textContent = 'Выберите точку на окружности или нажмите «Подсказка».';
+      if (type === 'angle') { renderTex(`\\alpha = ${pt.rad}`, pEl, false); hEl.textContent = `Эта точка: ${pt.q}.`; }
+      else if (type === 'sin') { renderTex(`\\sin x = ${pt.sin}`, pEl, false); hEl.textContent = `sin x — вертикальная ось OY.`; }
+      else { renderTex(`\\cos x = ${pt.cos}`, pEl, false); hEl.textContent = `cos x — горизонтальная ось OX.`; }
     }
 
     // =========================================================================
-    // 7. TRAINING: QUIZ, SM-2 FLASHCARDS, 60S SPRINT
+    // 7. TRAINING: EGE TASKS (PART 1 & 2) + QUIZ + SM-2 + SPRINT
     // =========================================================================
+    let egePartFilter = 'all', egePool = [], egeIdx = 0;
     let currentTrainMode = 'quiz', qPool = [], qIdx = 0, qScore = 0, qCorrect = 0, qCombo = 1, qLocked = false, qMistakes = [];
     let sprintTimer = null, sprintLeft = 60;
     let fcDeck = [], fcIdx = 0, fcFlipped = false;
-
     const shuffle = a => [...a].sort(() => Math.random() - 0.5);
 
     function populateTrainTopics() {
@@ -1307,24 +1427,35 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
     }
 
     function backToTrainHub() {
+      haptic('light');
       if (sprintTimer) { clearInterval(sprintTimer); sprintTimer = null; }
       document.getElementById('train-hub').classList.remove('hidden');
+      document.getElementById('train-ege').classList.add('hidden');
       document.getElementById('train-quiz').classList.add('hidden');
       document.getElementById('train-flashcards').classList.add('hidden');
     }
 
     function startTraining(mode) {
       currentTrainMode = mode;
-      const topicId = document.getElementById('train-topic-select').value;
       haptic('light');
+      document.getElementById('train-hub').classList.add('hidden');
+      document.getElementById('train-ege').classList.add('hidden');
+      document.getElementById('train-quiz').classList.add('hidden');
+      document.getElementById('train-flashcards').classList.add('hidden');
+
+      if (mode === 'ege_tasks') {
+        document.getElementById('train-ege').classList.remove('hidden');
+        setEgePartFilter(egePartFilter);
+        return;
+      }
+
+      const topicId = document.getElementById('train-topic-select').value;
       let base = FORMULAS;
       if (topicId === 'review') base = FORMULAS.filter(f => state.review.includes(f.id));
       else if (topicId !== 'all') base = FORMULAS.filter(f => f.topic === topicId);
 
-      document.getElementById('train-hub').classList.add('hidden');
       if (mode === 'flashcards') {
         document.getElementById('train-flashcards').classList.remove('hidden');
-        document.getElementById('train-quiz').classList.add('hidden');
         fcDeck = shuffle(base); fcIdx = 0; renderFlashcard(); return;
       }
 
@@ -1332,7 +1463,6 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       qPool = mode === 'sprint' ? shuffle(base) : shuffle(base).slice(0, Math.min(10, base.length));
       qIdx = 0; qScore = 0; qCorrect = 0; qCombo = 1; qLocked = false; qMistakes = [];
       document.getElementById('train-quiz').classList.remove('hidden');
-      document.getElementById('train-flashcards').classList.add('hidden');
       document.getElementById('q-card').classList.remove('hidden');
       document.getElementById('q-result').classList.add('hidden');
       document.getElementById('q-score').textContent = 'Счёт: 0';
@@ -1352,6 +1482,104 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       showQuizQ();
     }
 
+    // --- EGE Tasks ---
+    function setEgePartFilter(part) {
+      egePartFilter = part;
+      haptic('light');
+      document.querySelectorAll('.epart-btn').forEach(b => {
+        const on = b.dataset.epart === part;
+        b.className = on
+          ? 'epart-btn px-3 py-1.5 btn-r text-xs font-semibold bg-accent text-white dark:bg-darkAccent'
+          : 'epart-btn px-3 py-1.5 btn-r text-xs font-semibold text-muted dark:text-darkMuted';
+      });
+      egePool = part === 'all' ? shuffle(EGE_TASKS) : shuffle(EGE_TASKS.filter(t => t.part === part));
+      egeIdx = 0;
+      renderEgeTask();
+    }
+
+    function renderEgeTask() {
+      const task = egePool[egeIdx];
+      if (!task) return;
+      document.getElementById('ege-badge').textContent = `Часть ${task.part} · ${task.num}`;
+      document.getElementById('ege-counter').textContent = `${egeIdx + 1} / ${egePool.length}`;
+      document.getElementById('ege-topic').textContent = task.topic;
+      const st = document.getElementById('ege-statement');
+      st.innerHTML = task.statement;
+      document.getElementById('ege-hint-text').innerHTML = task.hint;
+      document.getElementById('ege-hint-box').classList.remove('open');
+      document.getElementById('ege-solution-box').classList.add('hidden');
+      document.getElementById('ege-answer-input').value = '';
+
+      document.getElementById('ege-part1-controls').classList.toggle('hidden', task.part !== '1');
+      document.getElementById('ege-part2-controls').classList.toggle('hidden', task.part !== '2');
+      document.getElementById('ege-show-sol-btn').classList.remove('hidden');
+      document.getElementById('ege-self-rate').classList.add('hidden');
+      renderMath(st);
+      renderMath(document.getElementById('ege-hint-text'));
+    }
+
+    function toggleEgeHint() { haptic('light'); document.getElementById('ege-hint-box').classList.toggle('open'); }
+
+    function checkEgePart1() {
+      const task = egePool[egeIdx];
+      const raw = document.getElementById('ege-answer-input').value.trim().replace(',', '.').replace('−', '-');
+      const ok = task.accept.some(a => a.replace(',', '.') === raw);
+      const box = document.getElementById('ege-solution-box');
+      const title = document.getElementById('ege-sol-title');
+      document.getElementById('ege-sol-answer').textContent = `Ответ: ${task.answer}`;
+      const solEl = document.getElementById('ege-sol-text');
+      solEl.innerHTML = task.solution;
+      renderMath(solEl);
+
+      if (ok) {
+        haptic('success');
+        const g = awardXP(task.id, 15, true);
+        saveState();
+        box.className = 'btn-r p-4 sm:p-5 border border-accent/35 bg-accentSoft/50 dark:bg-darkAccentSoft/50 space-y-3';
+        title.textContent = g > 0 ? `Верно! +${g} XP` : 'Верно!';
+        title.className = 'font-semibold text-sm text-accent dark:text-darkAccent';
+      } else {
+        haptic('error');
+        awardXP(task.id, 0, false);
+        saveState();
+        box.className = 'btn-r p-4 sm:p-5 border border-err/35 bg-errSoft/70 dark:bg-darkErrSoft/70 space-y-3';
+        title.textContent = 'Неверно — разбор решения';
+        title.className = 'font-semibold text-sm text-err dark:text-darkErr';
+      }
+      box.classList.remove('hidden');
+    }
+
+    function revealEgePart2() {
+      const task = egePool[egeIdx];
+      haptic('light', 'flip');
+      document.getElementById('ege-show-sol-btn').classList.add('hidden');
+      document.getElementById('ege-self-rate').classList.remove('hidden');
+      const box = document.getElementById('ege-solution-box');
+      box.className = 'btn-r p-4 sm:p-5 border border-hairline dark:border-darkHairline bg-paper dark:bg-darkBg space-y-3';
+      document.getElementById('ege-sol-title').textContent = 'Эталонное решение и критерии';
+      document.getElementById('ege-sol-title').className = 'font-semibold text-sm text-ink dark:text-darkInk';
+      document.getElementById('ege-sol-answer').textContent = `Ответ: ${task.answer}`;
+      const solEl = document.getElementById('ege-sol-text');
+      solEl.innerHTML = task.solution;
+      renderMath(solEl);
+      box.classList.remove('hidden');
+    }
+
+    function rateEgePart2(ok) {
+      const task = egePool[egeIdx];
+      if (ok) { haptic('success'); awardXP(task.id, 25, true); }
+      else { haptic('error'); awardXP(task.id, 0, false); }
+      saveState();
+      nextEgeTask();
+    }
+
+    function nextEgeTask() {
+      haptic('light');
+      egeIdx = (egeIdx + 1) % egePool.length;
+      renderEgeTask();
+    }
+
+    // --- Quiz & Sprint ---
     function toggleQuizHint() { haptic('light'); document.getElementById('q-hint-box').classList.toggle('open'); }
 
     function showQuizQ() {
@@ -1363,7 +1591,7 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       document.getElementById('q-counter').textContent = currentTrainMode === 'sprint' ? `Вопрос ${qIdx + 1}` : `${qIdx + 1} / ${qPool.length}`;
       document.getElementById('q-title').textContent = q.title;
       document.getElementById('q-topic').textContent = topicObj ? topicObj.title : '';
-      document.getElementById('q-hint-text').textContent = q.hint || 'Вспомните вывод формулы через базовые определения.';
+      document.getElementById('q-hint-text').textContent = q.hint || 'Вспомните вывод формулы.';
       document.getElementById('q-hint-box').classList.remove('open');
       document.getElementById('q-feedback').classList.add('hidden');
 
@@ -1374,7 +1602,7 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       box.innerHTML = '';
       opts.forEach(opt => {
         const b = document.createElement('button');
-        b.className = 'q-opt min-h-[76px] p-3.5 rounded-xl bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline hover:border-accent transition-all flex items-center justify-center overflow-x-auto';
+        b.className = 'q-opt min-h-[76px] p-3.5 btn-r bg-paper dark:bg-darkBg border border-hairline dark:border-darkHairline hover:border-accent transition-all flex items-center justify-center overflow-x-auto';
         b.dataset.id = opt.id;
         b.onclick = () => pickQuizAnswer(opt.id === q.id, b, q);
         renderTex(opt.tex, b, false);
@@ -1401,10 +1629,10 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
         state.review = state.review.filter(id => id !== q.id);
         if (!state.known.includes(q.id)) state.known.push(q.id);
         saveState();
-        fb.className = 'rounded-xl p-4 sm:p-5 border border-accent/35 bg-accentSoft/50 dark:bg-darkAccentSoft/50 space-y-3';
-        ft.textContent = gained > 0 ? `Верно! +${raw} очков (+${gained} XP)` : `Верно! +${raw} очков (XP cooldown 60с)`;
+        fb.className = 'btn-r p-4 sm:p-5 border border-accent/35 bg-accentSoft/50 dark:bg-darkAccentSoft/50 space-y-3';
+        ft.textContent = gained > 0 ? `Верно! +${raw} очков (+${gained} XP)` : `Верно! +${raw} очков`;
         ft.className = 'font-semibold text-sm text-accent dark:text-darkAccent';
-        badge.textContent = 'Отлично'; badge.className = 'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-accent text-white';
+        badge.textContent = 'Отлично'; badge.className = 'text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 btn-r bg-accent text-white';
       } else {
         haptic('error'); qCombo = 1;
         awardXP(q.id, 0, false);
@@ -1413,10 +1641,10 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
         saveState();
         btn.classList.add('border-err', 'dark:border-darkErr', 'bg-errSoft', 'dark:bg-darkErrSoft');
         if (!qMistakes.some(m => m.id === q.id)) qMistakes.push(q);
-        fb.className = 'rounded-xl p-4 sm:p-5 border border-err/35 bg-errSoft/70 dark:bg-darkErrSoft/70 space-y-3';
+        fb.className = 'btn-r p-4 sm:p-5 border border-err/35 bg-errSoft/70 dark:bg-darkErrSoft/70 space-y-3';
         ft.textContent = 'Разбор ошибки';
         ft.className = 'font-semibold text-sm text-err dark:text-darkErr';
-        badge.textContent = 'Ловушка ЕГЭ'; badge.className = 'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-err text-white';
+        badge.textContent = 'Ловушка ЕГЭ'; badge.className = 'text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 btn-r bg-err text-white';
       }
       renderTex(q.tex, document.getElementById('q-fb-formula'), true);
       document.getElementById('q-fb-explain').textContent = q.note;
@@ -1448,20 +1676,19 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
         wrap.classList.remove('hidden');
         document.getElementById('q-mistakes-count').textContent = `${qMistakes.length} шт.`;
         list.innerHTML = qMistakes.map(m => `
-          <div class="p-4 rounded-xl bg-errSoft/40 dark:bg-darkErrSoft/40 border border-err/20 space-y-1.5">
+          <div class="p-4 btn-r bg-errSoft/40 dark:bg-darkErrSoft/40 border border-err/20 space-y-1.5">
             <p class="font-semibold text-sm">${m.title}</p>
             <div class="py-1 overflow-x-auto text-sm" data-mtex="${m.tex.replace(/"/g, '&quot;')}"></div>
             <p class="text-xs text-muted dark:text-darkMuted">${m.note}</p>
           </div>`).join('');
         list.querySelectorAll('[data-mtex]').forEach(el => renderTex(el.dataset.mtex, el, true));
-      } else {
-        wrap.classList.add('hidden');
-      }
-      haptic('success');
+      } else wrap.classList.add('hidden');
+      haptic('success', 'finish');
     }
 
+    // --- Flashcards ---
     function toggleFcHint() { haptic('light'); document.getElementById('fc-hint-box').classList.toggle('open'); }
-    function flipCard() { haptic('light'); fcFlipped = !fcFlipped; document.getElementById('fc-inner').classList.toggle('rotate-y-180', fcFlipped); }
+    function flipCard() { haptic('light', 'flip'); fcFlipped = !fcFlipped; document.getElementById('fc-inner').classList.toggle('rotate-y-180', fcFlipped); }
 
     function renderFlashcard() {
       const stage = document.getElementById('fc-stage'), empty = document.getElementById('fc-empty');
@@ -1490,7 +1717,7 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       state.known = state.known.filter(id => id !== c.id);
       state.review = state.review.filter(id => id !== c.id);
       if (quality >= 4) { state.known.push(c.id); awardXP(c.id, quality === 5 ? 10 : 8, true); }
-      else { state.review.push(c.id); }
+      else state.review.push(c.id);
       enqueueSync('sm2_review', { formulaId: c.id, quality, sm2: state.sm2[c.id] });
       saveState();
       fcIdx = (fcIdx + 1) % fcDeck.length;
@@ -1507,19 +1734,21 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
     }
 
     async function flushSyncQueue() {
+      haptic('light');
       if (!state.syncQueue.length) { showBackupToast('Очередь синхронизации пуста.'); return; }
-      if (!API_SYNC_ENDPOINT) { showBackupToast(`В очереди ${state.syncQueue.length} событий. Задайте window.FORMATIKA_SYNC_URL для отправки.`); return; }
+      if (!API_SYNC_ENDPOINT) { showBackupToast(`В очереди ${state.syncQueue.length} событий.`); return; }
       try {
         const res = await fetch(API_SYNC_ENDPOINT, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ initData: tg?.initData || '', events: state.syncQueue })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        state.syncQueue = []; saveState(); showBackupToast('Синхронизация выполнена.');
-      } catch (err) { showBackupToast(`Ошибка отправки: ${err.message}.`); }
+        state.syncQueue = []; saveState(); showBackupToast('Синхронизация выполнена.'); haptic('success');
+      } catch (err) { showBackupToast(`Ошибка: ${err.message}.`); haptic('error'); }
     }
 
     function exportBackupJSON() {
+      haptic('light');
       const blob = new Blob([JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), state }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = `formatika-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
@@ -1536,8 +1765,8 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
           const inc = parsed.state || parsed;
           if (!Array.isArray(inc.known) || !Array.isArray(inc.review)) throw new Error('Неверный формат');
           state = { ...createDefaultState(), ...inc };
-          saveState(); applyThemeMode(); renderTheory(); showBackupToast('Бэкап восстановлен.');
-        } catch (err) { showBackupToast(`Ошибка импорта: ${err.message}`); }
+          saveState(); applyThemeMode(); updateSettingSwitches(); renderTheory(); showBackupToast('Бэкап восстановлен.'); haptic('success');
+        } catch (err) { showBackupToast(`Ошибка импорта: ${err.message}`); haptic('error'); }
       };
       reader.readAsText(file); event.target.value = '';
     }
@@ -1556,9 +1785,6 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       document.getElementById('prog-level-sub').textContent = `Ур. ${level} · точность ${acc}%`;
       document.getElementById('prog-streak').textContent = state.streak;
       document.getElementById('prog-review').textContent = Math.max(state.review.length, due);
-      document.getElementById('header-level').textContent = `Ур. ${level}`;
-      document.getElementById('header-xp').textContent = `${state.xp} XP`;
-      document.getElementById('header-streak').textContent = `${state.streak} дн.`;
       document.getElementById('sync-status-text').textContent = `Очередь синхронизации: ${state.syncQueue.length} событий`;
 
       document.getElementById('prog-topics').innerHTML = TOPICS.map(t => {
@@ -1578,18 +1804,19 @@ assert hmac.compare_digest(calc, received_hash)</code></pre>
       }).join('');
     }
 
-    function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
-    function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+    function openResetModal() { haptic('light'); document.getElementById('reset-modal').classList.remove('hidden'); }
+    function closeResetModal() { haptic('light'); document.getElementById('reset-modal').classList.add('hidden'); }
     function confirmResetProgress() {
-      const keepTheme = state.themeMode || 'auto';
-      state = { ...createDefaultState(), themeMode: keepTheme };
-      saveState(); closeResetModal(); renderTheory(); showBackupToast('Прогресс сброшен, тема сохранена.'); haptic('success');
+      const keep = { themeMode: state.themeMode || 'auto', soundEnabled: state.soundEnabled, hapticEnabled: state.hapticEnabled };
+      state = { ...createDefaultState(), ...keep };
+      saveState(); closeResetModal(); renderTheory(); showBackupToast('Прогресс сброшен.'); haptic('success');
     }
 
     // Bootstrap
     window.addEventListener('DOMContentLoaded', () => {
       initTelegram();
       applyThemeMode();
+      updateSettingSwitches();
       checkStreak();
       populateTrainTopics();
       renderTheoryChips();
